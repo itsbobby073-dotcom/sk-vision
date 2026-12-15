@@ -15,24 +15,33 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
 #cam,#env,#gl,#fx,#hands{position:fixed;inset:0;width:100%;height:100%}
-#cam{object-fit:cover;transition:opacity .5s}
+#cam{object-fit:cover;transition:opacity .5s;z-index:0;background:#000}
 #env{display:none}
 #gl,#fx,#hands{pointer-events:none}
 #gl{z-index:3}#fx{z-index:4}#hands{z-index:5}
 #world{position:fixed;inset:0;z-index:2}
 #world>div{pointer-events:none}
-.panel{pointer-events:auto;touch-action:none;background:linear-gradient(145deg,rgba(255,255,255,.13),var(--glass) 42%,rgba(8,12,22,.9));border:1px solid rgba(255,255,255,.2);border-radius:26px;padding:14px;color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -18px 34px rgba(0,0,0,.3),0 36px 90px rgba(0,0,0,.55),0 10px 26px rgba(0,0,0,.35);outline:3px solid transparent;outline-offset:4px;transition:outline-color .15s;transform-style:preserve-3d}
+.panel{pointer-events:auto;touch-action:none;background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:14px;color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.45);outline:3px solid transparent;outline-offset:4px;transition:outline-color .15s}
 .panel.aim{outline-color:rgba(94,224,255,.45)}
 .panel.held{outline-color:var(--acc)}
 .panel[hidden]{display:none}
 .scr{border-radius:16px;overflow:hidden;background:#000;aspect-ratio:16/9}
-.scr{transform:translateZ(14px);-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 14px 34px rgba(0,0,0,.5)}
-.grab{transform:translateZ(8px)}
+.scr{transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .yts{display:flex;gap:8px;margin-top:12px}
 .yts input{flex:1;min-width:0;min-height:54px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.38);color:var(--ink);font:600 18px/1 inherit;padding:0 18px}
 .yts input::placeholder{color:rgba(244,247,255,.55)}
 .ytfallback{display:flex;justify-content:center;margin-top:8px}
-.ytfallback .btn{min-height:44px;font-size:16px}
+.ytfallback .btn{min-height:58px;font-size:18px;width:100%;justify-content:center;background:var(--acc);color:#001018;border:0}
+.ytOpen[hidden]{display:none!important}
+.yts button{min-height:60px;font-size:18px;padding:0 24px}
+.panel input{touch-action:manipulation}
+#camBar{position:absolute;top:max(58px,calc(env(safe-area-inset-top) + 48px));left:14px;display:flex;gap:8px;pointer-events:auto;z-index:4}
+#camBar button{min-height:54px;padding:0 16px;font-size:15px}
+#voiceBar{position:absolute;top:max(124px,calc(env(safe-area-inset-top) + 114px));left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;background:rgba(10,14,24,.9);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:10px 12px;display:flex;gap:10px;align-items:center;z-index:5;pointer-events:auto;font-size:16px}
+#voiceBar[hidden]{display:none}
+#voiceT{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60vw}
+#agentBtn{width:auto;padding:0 18px;font-size:16px}
+#agentBtn.sel{border-color:var(--acc);color:var(--acc);background:rgba(94,224,255,.22)}
 .scr iframe{width:100%;height:100%;border:0;display:block}
 .scr canvas{width:100%;height:100%;display:block;background:#000}
 .grab{height:34px;display:flex;align-items:center;justify-content:center}
@@ -123,6 +132,8 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 
 <div id="hud">
   <div id="chip"><i id="dot"></i><span id="chipT">Starting…</span></div>
+  <div id="camBar"><button data-act="camBack" id="hCamBack" class="sel">⬅ Back cam</button><button data-act="camFront" id="hCamFront">Front cam ➡</button><button data-act="camSwitch">Switch</button></div>
+  <div id="voiceBar" hidden><span id="voiceT">Agent ready</span><button data-act="agentStop">Stop</button></div>
   <div class="tbar" id="drawBar" hidden>
     <button class="sw sel" data-act="col" data-c="#5ee0ff" style="background:#5ee0ff"></button>
     <button class="sw" data-act="col" data-c="#ff4f9a" style="background:#ff4f9a"></button>
@@ -144,7 +155,7 @@ button.sel{border-color:var(--acc);color:var(--acc)}
     <h3>Camera</h3>
     <div class="row"><button data-act="camBack" id="bCamBack" class="sel">Back camera</button><button data-act="camFront" id="bCamFront">Front camera</button><button data-act="camSwitch">Switch camera</button></div>
     <h3>Daily & live</h3>
-    <div class="row"><button data-act="duaHere">🕌 Prayer & Quran</button><button data-act="newsHere">📰 News</button><button data-act="wxRefresh">☀ Weather ↻</button><button data-act="voice">🎙 Voice</button></div>
+    <div class="row"><button data-act="duaHere">🕌 Prayer & Quran</button><button data-act="newsHere">📰 News</button><button data-act="wxRefresh">☀ Weather ↻</button><button data-act="voice">🎙 Voice</button><button data-act="agent">🤖 Agent</button></div>
     <h3>PS5 cast</h3>
     <div class="row"><input id="castCode" placeholder="4-digit code from Mac" inputmode="numeric" maxlength="4" autocomplete="off"><button data-act="castGo">Connect</button></div>
     <h3>Browser</h3>
@@ -161,6 +172,7 @@ button.sel{border-color:var(--acc);color:var(--acc)}
   <button id="shotBtn" class="hudb" data-act="snap" style="left:14px">📸</button>
   <button id="sndBtn" class="hudb" data-act="sound" style="left:88px">🔊</button>
   <button id="micBtn" class="hudb" data-act="voice" style="left:162px" aria-label="Voice command">🎙</button>
+  <button id="agentBtn" class="hudb" data-act="agent" style="left:236px" aria-label="Live agent mode">🤖 Agent</button>
   <div id="shot" hidden><img id="shotImg" alt="SK Vision snapshot"><p>Long-press the picture to save it to Photos</p>
     <div class="row" style="justify-content:center"><button id="shareB">Share</button><button data-act="shotClose">Close</button></div></div>
 </div>
@@ -171,7 +183,8 @@ button.sel{border-color:var(--acc);color:var(--acc)}
     <p>Your iPhone as a mini mixed-reality headset. Camera passthrough, hand tracking, floating screens, 3D objects and games, all in the browser.</p>
     <ul>
       <li>Open this in Safari and allow camera, motion and location (for weather)</li>
-      <li>Hold the phone in one hand, keep your other hand in front of the camera. Menu → Front camera (or Switch) uses the selfie camera</li>
+      <li>Hold the phone in one hand, keep your other hand in front of the back camera</li>
+      <li>Touch buttons: Back cam / Front cam se switch karo. 🤖 Agent dabao aur bolo: “gaana chalao naam”</li>
       <li>Good light makes hand tracking much better</li>
     </ul>
     <button id="go">Start</button>
@@ -241,6 +254,7 @@ const vid = makePanel(`
   <div class="scr"><iframe class="yt" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
   <div class="yts"><input class="ytSearch" placeholder="Search a song or video…" enterkeyhint="search" autocomplete="off"><button data-act="ytGo">Search</button></div>
   <div class="ytfallback"><a class="btn ytOpen" target="_blank" rel="noopener" hidden>Open search on YouTube ↗</a></div>
+  <div class="sub" style="margin-top:8px;text-align:center">Player blank aaye to upar wala button tap karo. Player ke andar finger tap ke liye 👆 Touch mode on karo</div>
   <div class="grab"></div>
   <div class="bar">
     <button data-act="back">−10s</button><button data-act="play" class="playB">Play</button><button data-act="fwd">+10s</button>
@@ -358,8 +372,7 @@ function stockOverview(){
 }
 let kText = '';
 const kShow = () => { q(kb, '.ktext').textContent = kText; };
-function panelIntro(o){ if (o) o.userData.intro = performance.now(); }
-function front(o, yOff = 0, yaw = 0){ o.element.hidden = false; toggleMenu(false); const d = fwd().applyAxisAngle(UP, yaw); d.y += yOff; place(o, d.normalize(), o.userData.dist); panelIntro(o); }
+function front(o, yOff = 0, yaw = 0){ o.element.hidden = false; toggleMenu(false); const d = fwd().applyAxisAngle(UP, yaw); d.y += yOff; place(o, d.normalize(), o.userData.dist); }
 const webHist = [];
 function openWeb(u, push = true){
   if (!/^https?:\/\//i.test(u)) u = /\.[a-z]{2,}(\/|$)/i.test(u) && !/\s/.test(u) ? 'https://' + u : 'https://en.m.wikipedia.org/w/index.php?search=' + encodeURIComponent(u);
@@ -369,7 +382,7 @@ function openWeb(u, push = true){
 }
 const clock = makePanel(`<div class="clk"><b class="t">--:--</b><span class="d"></span></div>`, 330, 'clockp');
 const wx = makePanel(`<div class="wx"><div class="wxTop"><b class="wxT">--°</b><span class="wxI">⛅</span></div>
-  <div id="wxC" class="wxC">Getting weather…</div><div class="sub wxL"></div><div class="hrs wxH"></div><div class="wbar" style="margin-top:8px"><button data-act="wxRefresh">↻ Refresh weather</button></div></div>`, 380, 'wxp');
+  <div id="wxC" class="wxC">Getting weather…</div><div class="sub wxL"></div><div class="sub wxU"></div><div class="hrs wxH"></div><div class="wbar" style="margin-top:8px"><button data-act="wxRefresh">↻ Refresh weather</button></div></div>`, 380, 'wxp');
 const dua = makePanel(`
   <div class="wbar"><b style="font-size:22px;align-self:center;margin-right:auto;padding-left:6px">🕌 Prayer & Daily</b><button data-act="duaRefresh">↻ Refresh</button><button data-act="duaClose">Close</button></div>
   <div class="prayTimes sub">Loading prayer times…</div>
@@ -399,8 +412,6 @@ function layout(){
   place(web, f.clone().applyAxisAngle(UP, -0.7), web.userData.dist);
   place(clock, f.clone().applyAxisAngle(UP, 0.6).add(new THREE.Vector3(0, .22, 0)), clock.userData.dist);
   place(wx, f.clone().applyAxisAngle(UP, 0.6).add(new THREE.Vector3(0, -.2, 0)), wx.userData.dist);
-  info.rotateY(.22); web.rotateY(.18); clock.rotateY(-.16); wx.rotateY(-.2);
-  for (const o of [vid, info, web, clock, wx]) panelIntro(o);
 }
 function resizeP(o, k){ o.userData.dist = THREE.MathUtils.clamp(o.userData.dist * k, 420, 3000); place(o, o.position.clone(), o.userData.dist); }
 
@@ -481,13 +492,13 @@ async function loadNews(){
           else div.textContent = ti.trim();
           box.appendChild(div);
         }
-        if (box.children.length){ q(news, '.newsSrc').textContent = 'Headlines: ' + name + ' (via AllOrigins) · tap a headline to open'; done = true; break; }
+        if (box.children.length){ q(news, '.newsSrc').textContent = 'Headlines: ' + name + ' (via AllOrigins) · Updated ' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) + ' · tap a headline to open'; done = true; break; }
       } catch {}
     }
     if (!done) throw 0;
   } catch {
     box.innerHTML = '';
-    const pp = document.createElement('p'); pp.className = 'sub'; pp.textContent = 'Live headlines load nahi hue. Source kholne ke liye tap karo:'; box.appendChild(pp);
+    const pp = document.createElement('p'); pp.className = 'sub'; pp.textContent = 'Live headlines load nahi hue. Source kholne ke liye tap karo:'; box.appendChild(pp); q(news, '.newsSrc').textContent = 'Try at ' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) + ' · Refresh dobara try karo';
     for (const [name, url] of FEEDS){ const a = document.createElement('a'); a.className = 'btn'; a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = name; box.appendChild(a); box.appendChild(document.createElement('br')); box.appendChild(document.createElement('br')); }
   }
   newsBusy = false;
@@ -516,8 +527,8 @@ async function loadWeather(){
         name = g.city || g.locality || g.principalSubdivision || 'Your location';
       } catch { name = 'Your location'; }
     }
-    wxOK = true; q(wx, '.wxL').textContent = `${name} · Humidity ${c.relative_humidity_2m}% · Wind ${Math.round(c.wind_speed_10m)} km/h`;
-  } catch { if (!wxOK) q(wx, '.wxC').textContent = 'Weather unavailable right now'; }
+    wxOK = true; q(wx, '.wxL').textContent = `${name} · Humidity ${c.relative_humidity_2m}% · Wind ${Math.round(c.wind_speed_10m)} km/h`; const wu = q(wx, '.wxU'); if (wu) wu.textContent = 'Updated ' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  } catch { const wu2 = q(wx, '.wxU'); if (wxOK){ if (wu2) wu2.textContent = 'Refresh failed — last data dikha raha hai · ' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}); } else { q(wx, '.wxC').textContent = 'Weather unavailable right now'; if (wu2) wu2.textContent = 'Refresh tap karke dobara try karo'; } }
 }
 
 /* ---------- YouTube via the embed's postMessage API ---------- */
@@ -542,7 +553,7 @@ function ytSearch(qy){
   if (id){ ytId = id; f.onload = () => f.contentWindow.postMessage(JSON.stringify({event: 'listening', id: 1, channel: 'widget'}), '*'); f.src = `https://www.youtube.com/embed/${id}?enablejsapi=1&playsinline=1&rel=0&mute=1${origin}`; }
   else { ytId = ''; f.onload = null; f.src = `https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(query)}&playsinline=1&rel=0&mute=1${origin}`; }
   syncBtns();
-  toast(id ? 'Playing. Tap the speaker once for sound' : 'Search results loading — if the player stays blank, tap Open search on YouTube under it');
+  toast(id ? 'Playing. Tap the speaker once for sound' : 'Search results loading — player blank aaye to neeche wala Open search on YouTube button tap karo', 5000);
 }
 document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target) return; if ((e.target.classList && e.target.classList.contains('ytSearch')) || e.target.id === 'url') ytSearch(e.target.value); });
 addEventListener('message', e => {
@@ -761,15 +772,29 @@ function ringAt(x, y, k = .35){
 }
 function toggleMenu(v){ menu.hidden = v === undefined ? !menu.hidden : !v; }
 let toastT;
-function toast(t){ const el = $('#toast'); el.textContent = t; el.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => el.style.opacity = 0, 2200); }
-function syncCamBtns(){ const b = $('#bCamBack'), f = $('#bCamFront'); if (!b || !f) return; const front = camFacing === 'user'; b.classList.toggle('sel', !front); f.classList.toggle('sel', front); }
+function toast(t, ms){ const el = $('#toast'); el.textContent = t; el.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => el.style.opacity = 0, ms || 2200); }
+function syncCamBtns(){ const front = camFacing === 'user'; for (const id of ['bCamBack','hCamBack']){ const el = $('#'+id); if (el) el.classList.toggle('sel', !front); } for (const id of ['bCamFront','hCamFront']){ const el = $('#'+id); if (el) el.classList.toggle('sel', front); } }
 async function openCamera(facing){
   const old = cam.srcObject;
-  const stream = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: facing}, width: {ideal: 1280}, height: {ideal: 720}}});
+  if (old){ try { old.getTracks().forEach(t => t.stop()); } catch {} cam.srcObject = null; }
+  await new Promise(r => setTimeout(r, 250));
+  let stream = null, lastErr = null;
+  for (const mode of ['exact','ideal']){
+    try {
+      const fm = mode === 'exact' ? {exact: facing} : {ideal: facing};
+      stream = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: fm, width: {ideal: 1280}, height: {ideal: 720}}});
+      break;
+    } catch (e) { lastErr = e; stream = null; }
+  }
+  if (!stream) throw lastErr || new Error('camera unavailable');
   cam.srcObject = stream; await cam.play();
-  if (old && old !== stream) old.getTracks().forEach(t => t.stop());
   camFacing = facing;
-  try { const tr = stream.getVideoTracks()[0], fm = tr && tr.getSettings && tr.getSettings().facingMode; if (fm === 'user' || fm === 'environment') camFacing = fm; } catch {}
+  try {
+    const tr = stream.getVideoTracks()[0];
+    const fm = tr && tr.getSettings && tr.getSettings().facingMode;
+    if (fm === 'user' || fm === 'environment') camFacing = fm;
+    else if (tr && tr.label){ const lb = tr.label.toLowerCase(); if (/front|user|selfie/.test(lb)) camFacing = 'user'; else if (/back|rear|environment/.test(lb)) camFacing = 'environment'; }
+  } catch {}
   cam.style.transform = camFacing === 'user' ? 'scaleX(-1)' : '';
   lastT = -1;
   syncCamBtns();
@@ -778,44 +803,194 @@ async function openCamera(facing){
 async function switchCamera(facing){
   if (camSwitching) return; camSwitching = true;
   const want = facing || (camFacing === 'user' ? 'environment' : 'user');
+  const wantName = want === 'user' ? 'Front' : 'Back';
   try {
-    if (want === camFacing && cam.srcObject){ syncCamBtns(); return; }
+    if (want === camFacing && cam.srcObject){ syncCamBtns(); toast((camFacing === 'user' ? 'Front camera pehle se on hai' : 'Back camera pehle se on hai'), 3000); return; }
     await openCamera(want);
-    toast(camFacing !== want ? 'Only one camera available here' : (camFacing === 'user' ? 'Front camera on' : 'Back camera on'));
-  } catch {
-    try { await openCamera(want === 'user' ? 'environment' : 'user'); toast('Only one camera available here'); }
-    catch { toast('Camera switch failed. Allow camera access, then try again'); }
+    if (camFacing !== want){
+      toast('Ye phone sirf ' + (camFacing === 'user' ? 'Front' : 'Back') + ' camera de raha hai — ' + wantName + ' available nahi mila', 4000);
+    } else {
+      toast((camFacing === 'user' ? 'Front camera on — selfie' : 'Back camera on'), 3000);
+    }
+  } catch (e) {
+    if (!cam.srcObject){
+      try { await openCamera(want === 'user' ? 'environment' : 'user'); toast('Ye phone sirf ' + (camFacing === 'user' ? 'Front' : 'Back') + ' camera de raha hai', 4000); return; } catch {}
+    }
+    toast('Camera switch nahi hua — site settings mein Camera Allow karo, phir dobara try karo. Abhi ' + (camFacing === 'user' ? 'Front' : 'Back') + ' camera chal raha hai', 5000);
+    syncCamBtns();
   } finally { camSwitching = false; syncCamBtns(); }
 }
-let voiceRec = null;
+let voiceRec = null, agentOn = false, voiceWanted = false, voiceBlocked = false, voiceRestartDelay = 450, voiceHideT = null, voiceErrMsg = '';
+function setVoiceBar(t){
+  const bar = $('#voiceBar'), tx = $('#voiceT');
+  if (!bar || !tx) return;
+  bar.hidden = false; tx.textContent = t;
+  clearTimeout(voiceHideT);
+}
+function hideVoiceBarSoon(ms){
+  clearTimeout(voiceHideT);
+  voiceHideT = setTimeout(() => { const bar = $('#voiceBar'); if (bar && !agentOn) bar.hidden = true; }, ms || 2500);
+}
+function speakShort(t){
+  try {
+    if (!('speechSynthesis' in window) || !t) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = 1; u.volume = 1;
+    speechSynthesis.speak(u);
+  } catch {}
+}
+function syncAgentBtn(){
+  const ab = $('#agentBtn');
+  if (ab){ ab.textContent = agentOn ? '🤖 Agent ON' : '🤖 Agent'; ab.classList.toggle('sel', agentOn); }
+  const mb = $('#micBtn'); if (mb && !voiceRec) mb.textContent = '🎙';
+}
+function stopVoice(all){
+  voiceWanted = false;
+  if (all) agentOn = false;
+  voiceBlocked = false;
+  const r = voiceRec; voiceRec = null;
+  if (r){ try { r.stop(); } catch {} try { r.abort(); } catch {} }
+  syncAgentBtn();
+  if (all){ setVoiceBar('Agent band — 🤖 Agent dobara dabao'); hideVoiceBarSoon(2500); }
+}
+function toggleAgent(){
+  if (agentOn){ stopVoice(true); toast('Agent band ho gaya'); return; }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR){
+    setVoiceBar('Voice is browser mein supported nahi — Chrome (Android) use karo ya touch buttons use karo');
+    toast('Voice commands need Chrome (Android) — yahan touch buttons use karo', 5000);
+    hideVoiceBarSoon(6000);
+    return;
+  }
+  agentOn = true; voiceWanted = true; voiceBlocked = false;
+  if (voiceRec){ try { voiceRec.stop(); } catch {} voiceRec = null; }
+  syncAgentBtn();
+  setVoiceBar('Agent ON — sun raha hoon… bolo: gaana chalao, news kholo, front camera lagao');
+  toast('Agent ON — bolo: gaana chalao naam, news kholo, front camera lagao', 4000);
+  speakShort('Agent on. Bolo');
+  startVoiceSession();
+}
+function startVoiceSession(){
+  if (!voiceWanted || voiceBlocked) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return;
+  const mb = $('#micBtn');
+  const r = new SR(); voiceRec = r;
+  r.lang = 'en-US'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+  voiceErrMsg = '';
+  r.onstart = () => { if (mb) mb.textContent = '●'; if (agentOn) setVoiceBar('🎙 Sun raha hoon… bolo'); };
+  r.onresult = e => {
+    let interim = '', finalT = '';
+    for (let k = 0; k < e.results.length; k++){
+      const res = e.results[k];
+      if (res.isFinal) finalT += res[0].transcript + ' ';
+      else interim += res[0].transcript + ' ';
+    }
+    interim = interim.trim(); finalT = finalT.trim();
+    if (interim && !finalT) setVoiceBar('🎙 ' + interim);
+    if (finalT){
+      setVoiceBar('🎙 ' + finalT);
+      toast('Suna: "' + finalT + '"', 3000);
+      const reply = handleVoice(finalT) || '';
+      if (reply){ speakShort(reply); voiceRestartDelay = 1700; } else voiceRestartDelay = 450;
+      if (!agentOn) voiceWanted = false;
+    }
+  };
+  r.onerror = e => {
+    const err = (e && e.error) || '';
+    if (err === 'not-allowed' || err === 'service-not-allowed'){
+      voiceBlocked = true; agentOn = false; voiceWanted = false;
+      voiceErrMsg = 'Mic blocked hai — site settings mein Microphone Allow karo, phir 🤖 Agent dobara dabao';
+      setVoiceBar(voiceErrMsg); toast(voiceErrMsg, 6000); syncAgentBtn();
+    } else if (err === 'no-speech'){
+      voiceErrMsg = 'Kuch suna nahi — dobara bolo';
+      setVoiceBar(agentOn ? '🎙 Sun raha hoon… kuch suna nahi, dobara bolo' : voiceErrMsg);
+      voiceRestartDelay = 450;
+    } else if (err === 'network'){
+      voiceErrMsg = 'Network ki wajah se awaz nahi aayi — dobara try karo';
+      setVoiceBar(voiceErrMsg); toast(voiceErrMsg, 4000);
+      voiceRestartDelay = 1800;
+    } else if (err !== 'aborted' && err !== ''){
+      voiceErrMsg = 'Awaz clear nahi aayi — dobara try karo';
+      setVoiceBar(voiceErrMsg); toast(voiceErrMsg, 4000);
+      voiceRestartDelay = 800;
+    }
+  };
+  r.onend = () => {
+    if (voiceRec === r) voiceRec = null;
+    if (mb) mb.textContent = '🎙';
+    syncAgentBtn();
+    if (voiceWanted && agentOn && !voiceBlocked){
+      const d = voiceRestartDelay || 450; voiceRestartDelay = 450;
+      setTimeout(() => { if (voiceWanted && agentOn && !voiceBlocked && !voiceRec) startVoiceSession(); }, d);
+    } else if (!agentOn){
+      if (!voiceBlocked) hideVoiceBarSoon(3000); else hideVoiceBarSoon(6000);
+    }
+  };
+  try { r.start(); } catch { voiceRec = null; if (mb) mb.textContent = '🎙'; setVoiceBar('Voice start nahi hua — dobara tap karo'); toast('Voice start nahi hua — dobara tap karo', 4000); if (!agentOn) voiceWanted = false; }
+}
 function voiceCmd(){
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const mb = $('#micBtn');
-  if (!SR){ toast('Voice commands need Chrome (Android) — yahan Search use karo'); return; }
-  if (voiceRec){ try { voiceRec.stop(); } catch {} voiceRec = null; if (mb) mb.textContent = '🎙'; return; }
-  const r = new SR(); voiceRec = r;
-  r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 1;
-  toast('Listening… bolo: play song naam, open maps, front camera');
-  r.onstart = () => { if (mb) mb.textContent = '●'; };
-  r.onresult = e => { const t = e.results[0][0].transcript.trim(); if (t) handleVoice(t); };
-  r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('Mic blocked hai — voice ke liye mic allow karo'); else if (e.error !== 'aborted' && e.error !== 'no-speech') toast('Awaz clear nahi aayi — dobara try karo'); };
-  r.onend = () => { if (voiceRec === r) voiceRec = null; if (mb) mb.textContent = '🎙'; };
-  try { r.start(); } catch { voiceRec = null; if (mb) mb.textContent = '🎙'; toast('Voice start nahi hua — dobara tap karo'); }
+  if (!SR){
+    setVoiceBar('Voice is browser mein supported nahi — Chrome (Android) use karo');
+    toast('Voice commands need Chrome (Android) — yahan touch buttons use karo', 5000);
+    hideVoiceBarSoon(6000);
+    return;
+  }
+  if (agentOn){ toggleAgent(); return; }
+  if (voiceRec){ stopVoice(false); setVoiceBar('Sunna band'); hideVoiceBarSoon(2000); return; }
+  voiceWanted = true; voiceBlocked = false;
+  setVoiceBar('🎙 Sun raha hoon… bolo: gaana chalao naam');
+  toast('Listening… bolo: gaana chalao naam, front camera lagao, news kholo', 3000);
+  startVoiceSession();
+}
+function cleanQ(q){
+  return (q || '').trim()
+    .replace(/\bon\s+(youtube|you\s*tube)\s*(par|pe)?\b/gi, '')
+    .replace(/\byoutube\b/gi, '')
+    .replace(/\b(please|bhai|song|gaana|gana|video)\b/gi, '')
+    .replace(/\s+/g, ' ')
+    .replace(/^[\s,.\-]+|[\s,.\-]+$/g, '')
+    .trim();
 }
 function handleVoice(t){
   const s = ' ' + t.toLowerCase() + ' ';
-  if (/front camera|selfie camera|front wala|aagey wala camera/.test(s)){ switchCamera('user'); return; }
-  if (/back camera|rear camera|peeche wala|pichla camera/.test(s)){ switchCamera('environment'); return; }
-  if (/switch camera|camera switch|dono camera/.test(s)){ switchCamera(); return; }
-  if (/prayer|namaz|quran|hadith/.test(s)){ acts.duaHere(); return; }
-  if (/news|headlines|khabrein|khabar/.test(s)){ acts.newsHere(); return; }
-  if (/weather|mausam|temperature/.test(s)){ front(wx); loadWeather(); toast('Weather refreshing…'); return; }
-  if (/maps|map kholo|navigation/.test(s)){ acts.maps(); return; }
-  if (/stocks|market|tradingview/.test(s)){ acts.stHere(); return; }
-  if (/spotify/.test(s)){ acts.spotify(); return; }
-  let m = t.match(/(?:^|\s)(?:play|search|chalao|lagao|sunao|bajao)(?:\s+song)?\s+(.+)$/i) || t.match(/gaana\s+(?:chalao\s+)?(.+)$/i) || t.match(/song\s+(.+)$/i) || (/\byoutube\b/i.test(t) ? t.match(/youtube\s*(?:par|pe|play|search)?\s*(.+)$/i) : null);
-  if (m && m[1] && m[1].trim().length > 1){ const qy = m[1].trim().replace(/^(on\s+)?youtube\s*/i, '').trim(); if (qy){ front(vid); ytSearch(qy); return; } }
-  toast('Samajh nahi aaya "' + t + '" — bolo: play song naam');
+  if (/\b(agent\s*(band|stop|off)|voice\s*(band|stop|off)|sunna\s*band|awaz\s*band)\b/.test(s) || s.includes('agent band') || s.includes('agent stop')){ stopVoice(true); return 'Agent band ho gaya'; }
+  if (/selfie camera|front camera|aage wala camera|aagey wala camera|samne wala camera|saa?mne wala/.test(s) || (/\bfront\b/.test(s) && /\bcamera\b|cam\b/.test(s))){ switchCamera('user'); return 'Front camera laga raha hoon'; }
+  if (/back camera|rear camera|peeche wala|pichla camera|peeche wala camera|pichla/.test(s) || (/\bback\b|\brear\b/.test(s) && /\bcamera\b|cam\b/.test(s))){ switchCamera('environment'); return 'Back camera laga raha hoon'; }
+  if (/switch camera|camera switch|camera badlo|dusra camera|doosra camera|dusre camera|doosre camera/.test(s) || (/\bcamera\b/.test(s) && /\b(change|badlo)\b/.test(s))){ switchCamera(); return 'Camera switch kar raha hoon'; }
+  if (/prayer|namaz|quran|hadith|dua/.test(s)){ acts.duaHere(); return 'Prayer aur daily panel khol raha hoon'; }
+  if (/news|headlines|khabrein|khabar|samachar/.test(s)){ acts.newsHere(); return 'News headlines khol raha hoon'; }
+  if (/weather|mausam|temperature/.test(s)){ front(wx); loadWeather(); toast('Weather live refresh ho raha hai…', 3000); return 'Weather refresh kar raha hoon'; }
+  if (/maps|map kholo|rasta|navigation/.test(s)){ acts.maps(); return 'Maps khol raha hoon'; }
+  if (/stocks|stock|market|tradingview/.test(s)){ acts.stHere(); return 'Markets panel khol raha hoon'; }
+  if (/spotify/.test(s)){ acts.spotify(); return 'Spotify khol raha hoon'; }
+  if (/menu kholo|menu open|open menu/.test(s)){ toggleMenu(true); return 'Menu khol raha hoon'; }
+  if (/drawing|\bdraw\b/.test(s)){ acts.draw(); return 'Drawing mode on hai, pinch karke draw karo'; }
+  if (/game khelo|pop game|\bgame\b/.test(s)){ acts.game(); return 'Game shuru kar raha hoon'; }
+  let m = null;
+  m = t.match(/(?:gaana|gana)\s+(?:chalao|lagao|sunao|bajao|play|search)?\s*(.+)$/i) ||
+      t.match(/(?:chalao|lagao|sunao|bajao|play|search)\s+(?:song\s+)?(?:search\s+)?(.+)$/i) ||
+      t.match(/song\s+(?:search\s+|chalao\s+|lagao\s+)?(.+)$/i) ||
+      (/\byoutube\b/i.test(t) ? t.match(/youtube\s*(?:par|pe|play|search)?\s*(.*)$/i) : null);
+  if (m){
+    const qy = cleanQ(m[1] || '');
+    if (qy && qy.length > 1){ front(vid); ytSearch(qy); return 'YouTube par search kar raha hoon ' + qy; }
+    if (/\byoutube\b/i.test(t)){ front(vid); toast('YouTube panel khula hai — gaane ka naam bolo ya type karo', 4000); return 'YouTube panel khula hai, gaane ka naam bolo'; }
+  }
+  let g = t.match(/(?:search|dhundo|find|dhoondho)\s+(?:karo\s+|kar\s+)?(.+)$/i) || t.match(/^(.+?)\s+(?:search|dhundo|dhoondho)\s*(?:karo|kar|batao)?$/i) || t.match(/(?:batao)\s+(.+)$/i);
+  if (g){
+    const qy = cleanQ(g[1] || '');
+    if (qy && qy.length > 1){
+      if (/news|khabar|khabrein|headline/.test(qy.toLowerCase())){ acts.newsHere(); return 'News mein ' + qy + ' dekh raha hoon'; }
+      if (/weather|mausam/.test(qy.toLowerCase())){ front(wx); loadWeather(); return 'Weather dekh raha hoon'; }
+      openWeb(qy); front(web); toast('Live web search: ' + qy, 4000); return 'Web par search kar raha hoon ' + qy;
+    }
+  }
+  if (/\byoutube\b/i.test(t)){ front(vid); return 'YouTube panel khula hai, gaane ka naam bolo'; }
+  setVoiceBar('🎙 "' + t + '" samajh nahi aaya — bolo: gaana chalao naam');
+  toast('Samajh nahi aaya "' + t + '" — bolo: gaana chalao naam, news kholo, front camera lagao', 4500);
+  return 'Samajh nahi aaya, dobara bolo';
 }
 const acts = {
   menu: () => toggleMenu(), close: () => toggleMenu(false),
@@ -865,7 +1040,7 @@ const acts = {
   swapLR: () => { swapLR = !swapLR; toast('Swapped. Your hands are now labelled the other way'); },
   camBack: () => switchCamera('environment'), camFront: () => switchCamera('user'), camSwitch: () => switchCamera(),
   ytGo: () => ytSearch(q(vid, '.ytSearch').value),
-  voice: () => voiceCmd(),
+  voice: () => voiceCmd(), agent: () => toggleAgent(), agentStop: () => stopVoice(true),
   wxRefresh: () => { loadWeather(); toast('Weather refreshing…'); },
   duaHere: () => { front(dua); loadDua(); }, duaRefresh: () => loadDua(), duaClose: () => { dua.element.hidden = true; },
   newsHere: () => { front(news); loadNews(); }, newsRefresh: () => loadNews(), newsClose: () => { news.element.hidden = true; },
@@ -1223,7 +1398,6 @@ function loop(now){
   updGame(dt, tips); animObjects(dt, now / 1000);
   if (world === 'space') drawEnv();
   drawFx(dt);
-  for (const o of panels){ const t0 = o.userData.intro; if (!t0) continue; const k = Math.min(1, (now - t0) / 420), e = 1 - Math.pow(1 - k, 3); o.scale.setScalar(.92 + .08 * e); if (k >= 1){ o.userData.intro = 0; o.scale.setScalar(1); } }
   gl.render(glScene, camera); if (!flatO) css.render(scene, camera);
   if (now - fpsT > 1000){
     fps = frames; frames = 0; fpsT = now;
@@ -1249,9 +1423,10 @@ $('#go').addEventListener('click', async () => {
   } catch { motionOK = false; }
   try {
     st('Opening camera…');
-    try { await openCamera('environment'); } catch { await openCamera('user'); }
+    await openCamera('environment');
+    st(camFacing === 'user' ? 'Camera on (Front)…' : 'Camera on (Back)…');
   } catch {
-    st('Camera blocked. Open this link in Safari and allow camera access.'); $('#go').disabled = false; return;
+    st('Camera blocked. Is page ki site settings mein Camera Allow karo, phir page refresh karke dobara Start dabao.'); $('#go').disabled = false; return;
   }
   st('Loading hand tracking (about 8 MB)…');
   try { await loadHands(st); } catch { toast('Hand tracking failed to load. Finger taps still work'); }
