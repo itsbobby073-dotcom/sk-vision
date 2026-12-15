@@ -58,6 +58,10 @@ button.flash{transform:scale(.92);background:var(--acc);color:#001018}
 .wxTop span{font-size:54px;line-height:1}
 #wxC{font-size:20px;font-weight:600}
 .sub{font-size:16px;color:#aab4cc}
+.prow{display:flex;justify-content:space-between;padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.08);font-size:19px}
+.nrow{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.08);font-size:18px;line-height:1.35}
+.nrow a{color:var(--ink);text-decoration:none}
+.duaVerse,.duaHadith{margin-top:12px;padding:12px;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(0,0,0,.28);font-size:18px;line-height:1.5}
 .hrs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px;text-align:center;font-size:15px;color:#cdd5ea}
 .hrs div{background:rgba(255,255,255,.07);border-radius:12px;padding:6px 0}
 .hrs i{display:block;font-style:normal;font-size:22px}
@@ -139,6 +143,8 @@ button.sel{border-color:var(--acc);color:var(--acc)}
     <div class="row"><button data-act="room" id="bRoom" class="sel">My room</button><button data-act="space" id="bSpace">Space</button></div>
     <h3>Camera</h3>
     <div class="row"><button data-act="camBack" id="bCamBack" class="sel">Back camera</button><button data-act="camFront" id="bCamFront">Front camera</button><button data-act="camSwitch">Switch camera</button></div>
+    <h3>Daily & live</h3>
+    <div class="row"><button data-act="duaHere">🕌 Prayer & Quran</button><button data-act="newsHere">📰 News</button><button data-act="wxRefresh">☀ Weather ↻</button><button data-act="voice">🎙 Voice</button></div>
     <h3>PS5 cast</h3>
     <div class="row"><input id="castCode" placeholder="4-digit code from Mac" inputmode="numeric" maxlength="4" autocomplete="off"><button data-act="castGo">Connect</button></div>
     <h3>Browser</h3>
@@ -154,6 +160,7 @@ button.sel{border-color:var(--acc);color:var(--acc)}
   <button id="menuBtn" data-act="menu">Menu</button>
   <button id="shotBtn" class="hudb" data-act="snap" style="left:14px">📸</button>
   <button id="sndBtn" class="hudb" data-act="sound" style="left:88px">🔊</button>
+  <button id="micBtn" class="hudb" data-act="voice" style="left:162px" aria-label="Voice command">🎙</button>
   <div id="shot" hidden><img id="shotImg" alt="SK Vision snapshot"><p>Long-press the picture to save it to Photos</p>
     <div class="row" style="justify-content:center"><button id="shareB">Share</button><button data-act="shotClose">Close</button></div></div>
 </div>
@@ -362,7 +369,20 @@ function openWeb(u, push = true){
 }
 const clock = makePanel(`<div class="clk"><b class="t">--:--</b><span class="d"></span></div>`, 330, 'clockp');
 const wx = makePanel(`<div class="wx"><div class="wxTop"><b class="wxT">--°</b><span class="wxI">⛅</span></div>
-  <div id="wxC" class="wxC">Getting weather…</div><div class="sub wxL"></div><div class="hrs wxH"></div></div>`, 380, 'wxp');
+  <div id="wxC" class="wxC">Getting weather…</div><div class="sub wxL"></div><div class="hrs wxH"></div><div class="wbar" style="margin-top:8px"><button data-act="wxRefresh">↻ Refresh weather</button></div></div>`, 380, 'wxp');
+const dua = makePanel(`
+  <div class="wbar"><b style="font-size:22px;align-self:center;margin-right:auto;padding-left:6px">🕌 Prayer & Daily</b><button data-act="duaRefresh">↻ Refresh</button><button data-act="duaClose">Close</button></div>
+  <div class="prayTimes sub">Loading prayer times…</div>
+  <p class="sub duaLoc" style="margin:6px 6px 0"></p>
+  <div class="duaVerse">Daily verse loading…</div>
+  <div class="duaHadith">Daily hadith loading…</div>
+  <p class="sub" style="margin:10px 6px 6px">Prayer times: Aladhan API · Verse: AlQuran Cloud (built-in fallback) · Hadith: rotating collection</p>`, 480, 'duap', 1400);
+dua.element.hidden = true;
+const news = makePanel(`
+  <div class="wbar"><b style="font-size:22px;align-self:center;margin-right:auto;padding-left:6px">📰 News</b><button data-act="newsRefresh">↻ Refresh</button><button data-act="newsClose">Close</button></div>
+  <div class="newsList sub">Loading headlines…</div>
+  <p class="sub newsSrc" style="margin:10px 6px 6px"></p>`, 640, 'newsp', 1450);
+news.element.hidden = true;
 
 function tickClock(){
   const d = new Date();
@@ -387,6 +407,92 @@ function resizeP(o, k){ o.userData.dist = THREE.MathUtils.clamp(o.userData.dist 
 /* ---------- weather (Open-Meteo, no key) ---------- */
 const WMO = c => c === 0 ? ['☀️', 'Clear'] : c <= 2 ? ['⛅', 'Partly cloudy'] : c === 3 ? ['☁️', 'Cloudy'] : c <= 48 ? ['🌫️', 'Fog'] :
   c <= 57 ? ['🌦️', 'Drizzle'] : c <= 67 ? ['🌧️', 'Rain'] : c <= 77 ? ['❄️', 'Snow'] : c <= 82 ? ['🌦️', 'Showers'] : ['⛈️', 'Thunderstorm'];
+function getLoc(){
+  return new Promise(res => {
+    const fb = {lat: 30.202, lon: 66.961, name: 'Quetta (default)'};
+    if (!navigator.geolocation) return res(fb);
+    navigator.geolocation.getCurrentPosition(p => res({lat: p.coords.latitude, lon: p.coords.longitude, name: 'Your location'}), () => res(fb), {timeout: 8000, maximumAge: 600000});
+  });
+}
+const FBVERSE = {
+  '1:1': ['In the name of Allah, the Most Gracious, the Most Merciful.', 'Surah Al-Fatihah'],
+  '2:152': ['So remember Me, and I will remember you; be grateful to Me and do not deny Me.', 'Surah Al-Baqarah'],
+  '13:28': ['Verily, in the remembrance of Allah do hearts find rest.', 'Surah Ar-Rad'],
+  '94:6': ['Surely with hardship comes ease.', 'Surah Ash-Sharh'],
+  '2:286': ['Allah does not burden a soul beyond that which it can bear.', 'Surah Al-Baqarah'],
+  '55:13': ['Then which of the favours of your Lord will you both deny?', 'Surah Ar-Rahman'],
+  '65:3': ['And whoever relies upon Allah — then He is sufficient for him.', 'Surah At-Talaq']
+};
+const HADITHS = [
+  ['Actions are but by intentions, and every person shall have only that which he intended.', 'Sahih al-Bukhari 1'],
+  ['The best among you are those who learn the Qur’an and teach it.', 'Sahih al-Bukhari 5027'],
+  ['Make things easy and do not make them difficult; give glad tidings and do not repel people.', 'Sahih al-Bukhari & Muslim'],
+  ['None of you truly believes until he loves for his brother what he loves for himself.', 'Sahih al-Bukhari & Muslim'],
+  ['The strong is not the one who overcomes people by wrestling, but the one who controls himself in anger.', 'Sahih al-Bukhari & Muslim']
+];
+let duaBusy = false;
+async function loadDua(){
+  if (duaBusy) return; duaBusy = true;
+  try {
+    const box = q(dua, '.prayTimes'); box.textContent = 'Loading prayer times…';
+    const loc = await getLoc();
+    const d = new Date(), dd = String(d.getDate()).padStart(2, '0'), mm = String(d.getMonth() + 1).padStart(2, '0');
+    try {
+      const r = await fetch(`https://api.aladhan.com/v1/timingsByLocation/${dd}-${mm}-${d.getFullYear()}?latitude=${loc.lat}&longitude=${loc.lon}&method=1`);
+      const j = await r.json(), t = j.data.timings;
+      const rows = [['Fajr', t.Fajr], ['Sunrise', t.Sunrise], ['Dhuhr', t.Dhuhr], ['Asr', t.Asr], ['Maghrib', t.Maghrib], ['Isha', t.Isha]];
+      box.innerHTML = '';
+      for (const [n, v] of rows){ const div = document.createElement('div'); div.className = 'prow'; const a = document.createElement('span'); a.textContent = n; const b = document.createElement('b'); b.textContent = String(v).split(' ')[0]; div.append(a, b); box.appendChild(div); }
+      q(dua, '.duaLoc').textContent = loc.name + ' · Aladhan API';
+    } catch { box.textContent = 'Prayer times load nahi hue — Refresh tap karo.'; q(dua, '.duaLoc').textContent = loc.name; }
+    const dayN = Math.floor((Date.now() - new Date(d.getFullYear(), 0, 0)) / 864e5);
+    const refs = ['1:1', '2:152', '13:28', '94:6', '2:286', '55:13', '65:3'];
+    const ref = refs[dayN % refs.length];
+    try {
+      const r = await fetch('https://api.alquran.cloud/v1/ayah/' + ref + '/en.asad');
+      const j = await r.json();
+      q(dua, '.duaVerse').textContent = '“' + j.data.text + '” — ' + ref + ' (' + (j.data.surah.englishName || '') + ') · AlQuran Cloud';
+    } catch { const f = FBVERSE[ref]; q(dua, '.duaVerse').textContent = f ? '“' + f[0] + '” — ' + ref + ' (' + f[1] + ') · built-in' : 'Daily verse: ' + ref; }
+    const had = HADITHS[dayN % HADITHS.length];
+    q(dua, '.duaHadith').textContent = '“' + had[0] + '” — ' + had[1];
+  } catch {}
+  duaBusy = false;
+}
+const FEEDS = [['BBC World', 'https://feeds.bbci.com/news/world/rss.xml'], ['Al Jazeera', 'https://www.aljazeera.com/xml/rss/all.xml']];
+let newsBusy = false;
+async function loadNews(){
+  if (newsBusy) return; newsBusy = true;
+  const box = q(news, '.newsList'); box.textContent = 'Loading headlines…';
+  try {
+    let done = false;
+    for (const [name, url] of FEEDS){
+      try {
+        const r = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent(url));
+        if (!r.ok) continue;
+        const doc = new DOMParser().parseFromString(await r.text(), 'text/xml');
+        const items = [...doc.querySelectorAll('item')].slice(0, 8);
+        if (!items.length) continue;
+        box.innerHTML = '';
+        for (const it of items){
+          const ti = (it.querySelector('title') || {}).textContent || '', li = (it.querySelector('link') || {}).textContent || '';
+          if (!ti.trim()) continue;
+          const div = document.createElement('div'); div.className = 'nrow';
+          if (/^https:\/\//.test(li.trim())){ const a = document.createElement('a'); a.href = li.trim(); a.target = '_blank'; a.rel = 'noopener'; a.textContent = ti.trim(); div.appendChild(a); }
+          else div.textContent = ti.trim();
+          box.appendChild(div);
+        }
+        if (box.children.length){ q(news, '.newsSrc').textContent = 'Headlines: ' + name + ' (via AllOrigins) · tap a headline to open'; done = true; break; }
+      } catch {}
+    }
+    if (!done) throw 0;
+  } catch {
+    box.innerHTML = '';
+    const pp = document.createElement('p'); pp.className = 'sub'; pp.textContent = 'Live headlines load nahi hue. Source kholne ke liye tap karo:'; box.appendChild(pp);
+    for (const [name, url] of FEEDS){ const a = document.createElement('a'); a.className = 'btn'; a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = name; box.appendChild(a); box.appendChild(document.createElement('br')); box.appendChild(document.createElement('br')); }
+  }
+  newsBusy = false;
+}
+let wxOK = false;
 async function loadWeather(){
   let lat = 11.0168, lon = 76.9558, name = 'Coimbatore';
   try {
@@ -410,8 +516,8 @@ async function loadWeather(){
         name = g.city || g.locality || g.principalSubdivision || 'Your location';
       } catch { name = 'Your location'; }
     }
-    q(wx, '.wxL').textContent = `${name} · Humidity ${c.relative_humidity_2m}% · Wind ${Math.round(c.wind_speed_10m)} km/h`;
-  } catch { q(wx, '.wxC').textContent = 'Weather unavailable right now'; }
+    wxOK = true; q(wx, '.wxL').textContent = `${name} · Humidity ${c.relative_humidity_2m}% · Wind ${Math.round(c.wind_speed_10m)} km/h`;
+  } catch { if (!wxOK) q(wx, '.wxC').textContent = 'Weather unavailable right now'; }
 }
 
 /* ---------- YouTube via the embed's postMessage API ---------- */
@@ -681,6 +787,36 @@ async function switchCamera(facing){
     catch { toast('Camera switch failed. Allow camera access, then try again'); }
   } finally { camSwitching = false; syncCamBtns(); }
 }
+let voiceRec = null;
+function voiceCmd(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const mb = $('#micBtn');
+  if (!SR){ toast('Voice commands need Chrome (Android) — yahan Search use karo'); return; }
+  if (voiceRec){ try { voiceRec.stop(); } catch {} voiceRec = null; if (mb) mb.textContent = '🎙'; return; }
+  const r = new SR(); voiceRec = r;
+  r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 1;
+  toast('Listening… bolo: play song naam, open maps, front camera');
+  r.onstart = () => { if (mb) mb.textContent = '●'; };
+  r.onresult = e => { const t = e.results[0][0].transcript.trim(); if (t) handleVoice(t); };
+  r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('Mic blocked hai — voice ke liye mic allow karo'); else if (e.error !== 'aborted' && e.error !== 'no-speech') toast('Awaz clear nahi aayi — dobara try karo'); };
+  r.onend = () => { if (voiceRec === r) voiceRec = null; if (mb) mb.textContent = '🎙'; };
+  try { r.start(); } catch { voiceRec = null; if (mb) mb.textContent = '🎙'; toast('Voice start nahi hua — dobara tap karo'); }
+}
+function handleVoice(t){
+  const s = ' ' + t.toLowerCase() + ' ';
+  if (/front camera|selfie camera|front wala|aagey wala camera/.test(s)){ switchCamera('user'); return; }
+  if (/back camera|rear camera|peeche wala|pichla camera/.test(s)){ switchCamera('environment'); return; }
+  if (/switch camera|camera switch|dono camera/.test(s)){ switchCamera(); return; }
+  if (/prayer|namaz|quran|hadith/.test(s)){ acts.duaHere(); return; }
+  if (/news|headlines|khabrein|khabar/.test(s)){ acts.newsHere(); return; }
+  if (/weather|mausam|temperature/.test(s)){ front(wx); loadWeather(); toast('Weather refreshing…'); return; }
+  if (/maps|map kholo|navigation/.test(s)){ acts.maps(); return; }
+  if (/stocks|market|tradingview/.test(s)){ acts.stHere(); return; }
+  if (/spotify/.test(s)){ acts.spotify(); return; }
+  let m = t.match(/(?:^|\s)(?:play|search|chalao|lagao|sunao|bajao)(?:\s+song)?\s+(.+)$/i) || t.match(/gaana\s+(?:chalao\s+)?(.+)$/i) || t.match(/song\s+(.+)$/i) || (/\byoutube\b/i.test(t) ? t.match(/youtube\s*(?:par|pe|play|search)?\s*(.+)$/i) : null);
+  if (m && m[1] && m[1].trim().length > 1){ const qy = m[1].trim().replace(/^(on\s+)?youtube\s*/i, '').trim(); if (qy){ front(vid); ytSearch(qy); return; } }
+  toast('Samajh nahi aaya "' + t + '" — bolo: play song naam');
+}
 const acts = {
   menu: () => toggleMenu(), close: () => toggleMenu(false),
   play: () => ytCmd(ytState === 1 ? 'pauseVideo' : 'playVideo'),
@@ -729,6 +865,10 @@ const acts = {
   swapLR: () => { swapLR = !swapLR; toast('Swapped. Your hands are now labelled the other way'); },
   camBack: () => switchCamera('environment'), camFront: () => switchCamera('user'), camSwitch: () => switchCamera(),
   ytGo: () => ytSearch(q(vid, '.ytSearch').value),
+  voice: () => voiceCmd(),
+  wxRefresh: () => { loadWeather(); toast('Weather refreshing…'); },
+  duaHere: () => { front(dua); loadDua(); }, duaRefresh: () => loadDua(), duaClose: () => { dua.element.hidden = true; },
+  newsHere: () => { front(news); loadNews(); }, newsRefresh: () => loadNews(), newsClose: () => { news.element.hidden = true; },
   recenter: () => { layout(); objects.forEach((o, i) => o.position.copy(flatFwd().applyAxisAngle(UP, (i - (objects.length - 1) / 2) * .35)).multiplyScalar(900)); toast('Moved everything in front of you'); },
   skel: e => { showSkel = !showSkel; e.textContent = showSkel ? 'Hide hands' : 'Show hands'; },
   wx: e => { wx.element.hidden = !wx.element.hidden; e.textContent = wx.element.hidden ? 'Show weather' : 'Hide weather'; },
@@ -980,7 +1120,7 @@ function handle(dt){
 /* ---------- remember layout (saved on this phone) ---------- */
 const LKEY = 'skv-layout-v1';
 let keepDraw = false; try { keepDraw = localStorage.getItem('skv-keepdraw') === '1'; } catch {}
-const NAMED = {vid, info, clock, wx, web, kb, stocks, sp, ps};
+const NAMED = {vid, info, clock, wx, web, kb, stocks, sp, ps, dua, news};
 for (const o of panels) if (o !== vid) o.element.insertAdjacentHTML('beforeend', '<div class="pctl"><button data-act="pSmall" aria-label="Smaller">−</button><button data-act="pBig" aria-label="Bigger">+</button></div>');
 let homeYaw = 0;
 const yawOf = v => Math.atan2(-v.x, -v.z);
@@ -1042,7 +1182,7 @@ function flatOff(){
 }
 
 /* ---------- snapshot: room + screens + 3D + drawings in one picture ---------- */
-const PNAME = {vid: '▶ YouTube', info: 'Hand controls', clock: '', wx: '', web: '🌐 Browser', kb: '⌨ Keyboard', stocks: '📈 Stocks', sp: '♫ Spotify', ps: '🎮 PS5'};
+const PNAME = {vid: '▶ YouTube', info: 'Hand controls', clock: '', wx: '', web: '🌐 Browser', kb: '⌨ Keyboard', stocks: '📈 Stocks', sp: '♫ Spotify', ps: '🎮 PS5', dua: '🕌 Prayer', news: '📰 News'};
 function snapshot(){
   const c = document.createElement('canvas'); c.width = W * DPR; c.height = H * DPR;
   const x = c.getContext('2d'); x.scale(DPR, DPR);
@@ -1116,7 +1256,7 @@ $('#go').addEventListener('click', async () => {
   st('Loading hand tracking (about 8 MB)…');
   try { await loadHands(st); } catch { toast('Hand tracking failed to load. Finger taps still work'); }
   $('#start').remove();
-  loadYT('aqz-KE-bpKQ'); loadWeather(); setInterval(loadWeather, 15 * 60 * 1000);
+  loadYT('aqz-KE-bpKQ'); loadWeather(); setInterval(loadWeather, 12 * 60 * 1000);
   layout(); requestAnimationFrame(loop);
   addEventListener('pagehide', saveLayout); document.addEventListener('visibilitychange', () => { if (document.hidden) saveLayout(); });
   setTimeout(() => { restoreLayout(); setInterval(saveLayout, 3000); }, 450);
