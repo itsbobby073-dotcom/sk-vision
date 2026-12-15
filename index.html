@@ -131,6 +131,8 @@ button.sel{border-color:var(--acc);color:var(--acc)}
     <div class="row"><button data-act="draw">Air draw</button><button data-act="game">Pop game</button><button data-act="obj">Add 3D object</button><button data-act="stHere">Stocks</button></div>
     <h3>World</h3>
     <div class="row"><button data-act="room" id="bRoom" class="sel">My room</button><button data-act="space" id="bSpace">Space</button></div>
+    <h3>Camera</h3>
+    <div class="row"><button data-act="camBack" id="bCamBack" class="sel">Back camera</button><button data-act="camFront" id="bCamFront">Front camera</button><button data-act="camSwitch">Switch camera</button></div>
     <h3>PS5 cast</h3>
     <div class="row"><input id="castCode" placeholder="4-digit code from Mac" inputmode="numeric" maxlength="4" autocomplete="off"><button data-act="castGo">Connect</button></div>
     <h3>Browser</h3>
@@ -156,7 +158,7 @@ button.sel{border-color:var(--acc);color:var(--acc)}
     <p>Your iPhone as a mini mixed-reality headset. Camera passthrough, hand tracking, floating screens, 3D objects and games, all in the browser.</p>
     <ul>
       <li>Open this in Safari and allow camera, motion and location (for weather)</li>
-      <li>Hold the phone in one hand, keep your other hand in front of the back camera</li>
+      <li>Hold the phone in one hand, keep your other hand in front of the camera. Menu → Front camera (or Switch) uses the selfie camera</li>
       <li>Good light makes hand tracking much better</li>
     </ul>
     <button id="go">Start</button>
@@ -170,6 +172,7 @@ import {CSS3DRenderer, CSS3DObject} from 'three/addons/renderers/CSS3DRenderer.j
 {
 const $ = s => document.querySelector(s);
 const cam = $('#cam'), env = $('#env'), hc = $('#hands'), fxc = $('#fx');
+let camFacing = 'environment', camSwitching = false;
 const hx = hc.getContext('2d'), ex = env.getContext('2d'), fx = fxc.getContext('2d');
 let W = innerWidth, H = innerHeight;
 const DPR = Math.min(devicePixelRatio || 1, 2);
@@ -629,6 +632,31 @@ function ringAt(x, y, k = .35){
 function toggleMenu(v){ menu.hidden = v === undefined ? !menu.hidden : !v; }
 let toastT;
 function toast(t){ const el = $('#toast'); el.textContent = t; el.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => el.style.opacity = 0, 2200); }
+function syncCamBtns(){ const b = $('#bCamBack'), f = $('#bCamFront'); if (!b || !f) return; const front = camFacing === 'user'; b.classList.toggle('sel', !front); f.classList.toggle('sel', front); }
+async function openCamera(facing){
+  const old = cam.srcObject;
+  const stream = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: facing}, width: {ideal: 1280}, height: {ideal: 720}}});
+  cam.srcObject = stream; await cam.play();
+  if (old && old !== stream) old.getTracks().forEach(t => t.stop());
+  camFacing = facing;
+  try { const tr = stream.getVideoTracks()[0], fm = tr && tr.getSettings && tr.getSettings().facingMode; if (fm === 'user' || fm === 'environment') camFacing = fm; } catch {}
+  cam.style.transform = camFacing === 'user' ? 'scaleX(-1)' : '';
+  lastT = -1;
+  syncCamBtns();
+  return stream;
+}
+async function switchCamera(facing){
+  if (camSwitching) return; camSwitching = true;
+  const want = facing || (camFacing === 'user' ? 'environment' : 'user');
+  try {
+    if (want === camFacing && cam.srcObject){ syncCamBtns(); return; }
+    await openCamera(want);
+    toast(camFacing !== want ? 'Only one camera available here' : (camFacing === 'user' ? 'Front camera on' : 'Back camera on'));
+  } catch {
+    try { await openCamera(want === 'user' ? 'environment' : 'user'); toast('Only one camera available here'); }
+    catch { toast('Camera switch failed. Allow camera access, then try again'); }
+  } finally { camSwitching = false; syncCamBtns(); }
+}
 const acts = {
   menu: () => toggleMenu(), close: () => toggleMenu(false),
   play: () => ytCmd(ytState === 1 ? 'pauseVideo' : 'playVideo'),
@@ -675,6 +703,7 @@ const acts = {
   stSym: e => stockChart(e.dataset.s, e.dataset.n), stOverview: () => stockOverview(), stClose: () => { stocks.element.hidden = true; },
   kStock: () => { let t = kText.trim().toUpperCase().replace(/\s+/g, ''); if (!t) return toast('Type a stock symbol, like AAPL or BTCUSD'); stockChart(t, t); front(stocks); },
   swapLR: () => { swapLR = !swapLR; toast('Swapped. Your hands are now labelled the other way'); },
+  camBack: () => switchCamera('environment'), camFront: () => switchCamera('user'), camSwitch: () => switchCamera(),
   recenter: () => { layout(); objects.forEach((o, i) => o.position.copy(flatFwd().applyAxisAngle(UP, (i - (objects.length - 1) / 2) * .35)).multiplyScalar(900)); toast('Moved everything in front of you'); },
   skel: e => { showSkel = !showSkel; e.textContent = showSkel ? 'Hide hands' : 'Show hands'; },
   wx: e => { wx.element.hidden = !wx.element.hidden; e.textContent = wx.element.hidden ? 'Show weather' : 'Hide weather'; },
@@ -758,7 +787,8 @@ const PALM = [0, 1, 5, 9, 13, 17];
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 function toScr(p){
   const vw = cam.videoWidth, vh = cam.videoHeight, s = Math.max(W / vw, H / vh);
-  return [p.x * vw * s + (W - vw * s) / 2, p.y * vh * s + (H - vh * s) / 2];
+  const px = camFacing === 'user' ? 1 - p.x : p.x;
+  return [px * vw * s + (W - vw * s) / 2, p.y * vh * s + (H - vh * s) / 2];
 }
 async function loadHands(st){
   const base = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
@@ -991,7 +1021,7 @@ const PNAME = {vid: '▶ YouTube', info: 'Hand controls', clock: '', wx: '', web
 function snapshot(){
   const c = document.createElement('canvas'); c.width = W * DPR; c.height = H * DPR;
   const x = c.getContext('2d'); x.scale(DPR, DPR);
-  if (world === 'room' && cam.videoWidth){ const vw = cam.videoWidth, vh = cam.videoHeight, s = Math.max(W / vw, H / vh); x.drawImage(cam, (W - vw * s) / 2, (H - vh * s) / 2, vw * s, vh * s); }
+  if (world === 'room' && cam.videoWidth){ const vw = cam.videoWidth, vh = cam.videoHeight, s = Math.max(W / vw, H / vh); if (camFacing === 'user'){ x.save(); x.translate(W, 0); x.scale(-1, 1); x.drawImage(cam, (W - vw * s) / 2, (H - vh * s) / 2, vw * s, vh * s); x.restore(); } else x.drawImage(cam, (W - vw * s) / 2, (H - vh * s) / 2, vw * s, vh * s); }
   else { x.drawImage(env, 0, 0, W, H); }
   for (const [k, o] of Object.entries(NAMED)){
     const el = o.element; if (el.hidden) continue;
@@ -1032,7 +1062,7 @@ function loop(now){
   if (now - fpsT > 1000){
     fps = frames; frames = 0; fpsT = now;
     $('#dot').classList.toggle('ok', tips.length > 0);
-    $('#chipT').textContent = (hl ? (sides ? 'Hands: ' + sides : 'Show your hand') + ` · ${fps} fps` : 'Hands off') + (motionOK && ori ? ' · Motion on' : ' · Motion off');
+    $('#chipT').textContent = (hl ? (sides ? 'Hands: ' + sides : 'Show your hand') + ` · ${fps} fps` : 'Hands off') + (motionOK && ori ? ' · Motion on' : ' · Motion off') + (camFacing === 'user' ? ' · Front cam' : ' · Back cam');
   }
   requestAnimationFrame(loop);
 }
@@ -1053,8 +1083,7 @@ $('#go').addEventListener('click', async () => {
   } catch { motionOK = false; }
   try {
     st('Opening camera…');
-    const s = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}, height: {ideal: 720}}});
-    cam.srcObject = s; await cam.play();
+    try { await openCamera('environment'); } catch { await openCamera('user'); }
   } catch {
     st('Camera blocked. Open this link in Safari and allow camera access.'); $('#go').disabled = false; return;
   }
