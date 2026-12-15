@@ -21,42 +21,34 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 -
 #gl{z-index:3}#fx{z-index:4}#hands{z-index:5}
 #world{position:fixed;inset:0;z-index:2}
 #world>div{pointer-events:none}
-.panel{pointer-events:auto;touch-action:none;background:linear-gradient(145deg,rgba(56,68,98,.88),var(--glass) 55%,rgba(10,14,24,.93));border:1px solid rgba(255,255,255,.24);border-radius:26px;padding:14px;color:var(--ink);box-shadow:0 34px 90px rgba(0,0,0,.55),0 10px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -18px 34px rgba(94,224,255,.07);outline:3px solid transparent;outline-offset:4px;transition:outline-color .15s;animation:panelFade .45s ease both}
-.panel::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.13),transparent 38%),linear-gradient(180deg,rgba(255,255,255,.07),transparent 30%)}
-@keyframes panelFade{from{opacity:0}}
+.panel{pointer-events:auto;touch-action:none;background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:14px;color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.45);outline:3px solid transparent;outline-offset:4px;transition:outline-color .15s}
 .panel.aim{outline-color:rgba(94,224,255,.45)}
 .panel.held{outline-color:var(--acc)}
 .panel[hidden]{display:none}
 .scr{border-radius:16px;overflow:hidden;background:#000;aspect-ratio:16/9}
-.scr{transform:translateZ(10px);-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 14px 34px rgba(0,0,0,.45)}
+.scr{transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .yts{display:flex;gap:8px;margin-top:12px}
 .yts input{flex:1;min-width:0;min-height:54px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.38);color:var(--ink);font:600 18px/1 inherit;padding:0 18px}
 .yts input::placeholder{color:rgba(244,247,255,.55)}
 .ytfallback{display:flex;justify-content:center;margin-top:8px}
-.ytfallback .btn{min-height:58px;font-size:18px;width:100%;justify-content:center;background:linear-gradient(180deg,#8cecff,var(--acc) 55%,#38b8dd);color:#001018;border:1px solid rgba(255,255,255,.4);box-shadow:0 12px 28px rgba(94,224,255,.35),inset 0 1px 0 rgba(255,255,255,.65)}
+.ytfallback .btn{min-height:58px;font-size:18px;width:100%;justify-content:center;background:var(--acc);color:#001018;border:0}
 .ytOpen[hidden]{display:none!important}
 .yts button{min-height:60px;font-size:18px;padding:0 24px}
 .panel input{touch-action:manipulation}
 #camBar{position:absolute;top:max(58px,calc(env(safe-area-inset-top) + 48px));left:14px;display:flex;gap:8px;pointer-events:auto;z-index:4}
 #camBar button{min-height:54px;padding:0 16px;font-size:15px}
-#voiceBar{position:absolute;top:max(124px,calc(env(safe-area-inset-top) + 114px));left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;background:linear-gradient(150deg,rgba(52,66,94,.95),rgba(10,14,24,.95));border:1px solid rgba(255,255,255,.26);border-radius:18px;padding:10px 12px;display:flex;gap:10px;align-items:center;z-index:5;pointer-events:auto;font-size:16px;box-shadow:0 16px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.28)}
-#voiceBar[hidden]{display:none}
-#voiceT{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60vw}
-#agentBtn{width:auto;padding:0 18px;font-size:16px}
-#agentBtn.sel{border-color:var(--acc);color:var(--acc);background:rgba(94,224,255,.22)}
 .scr iframe{width:100%;height:100%;border:0;display:block}
 .scr canvas{width:100%;height:100%;display:block;background:#000}
 .grab{height:34px;display:flex;align-items:center;justify-content:center}
 .grab::after{content:"";width:150px;height:9px;border-radius:9px;background:rgba(255,255,255,.4)}
 .held .grab::after{background:var(--acc)}
 .bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-button{font:600 18px/1 inherit;color:var(--ink);background:linear-gradient(180deg,rgba(255,255,255,.19),rgba(255,255,255,.08) 45%,rgba(0,0,0,.2));border:1px solid rgba(255,255,255,.22);border-radius:999px;min-height:54px;padding:0 20px;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25),inset 0 -8px 16px rgba(0,0,0,.18);transition:transform .12s,background .12s}
-button:active{transform:scale(.96)}
+button{font:600 18px/1 inherit;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;min-height:54px;padding:0 20px;cursor:pointer;transition:transform .12s,background .12s}
 button.hover{background:rgba(94,224,255,.25);border-color:var(--acc)}
 button.flash{transform:scale(.92);background:var(--acc);color:#001018}
 .wbar,.wlinks{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .wbar{margin-bottom:10px}.wlinks{margin-top:10px}
-.btn{display:inline-flex;align-items:center;font:600 18px/1 inherit;color:var(--ink);text-decoration:none;background:linear-gradient(180deg,rgba(255,255,255,.19),rgba(255,255,255,.08) 45%,rgba(0,0,0,.2));border:1px solid rgba(255,255,255,.22);border-radius:999px;min-height:54px;padding:0 20px;box-shadow:0 8px 20px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn{display:inline-flex;align-items:center;font:600 18px/1 inherit;color:var(--ink);text-decoration:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;min-height:54px;padding:0 20px}
 .wbox{position:relative;height:540px;border-radius:16px;overflow:hidden;background:#fff}
 .wbox iframe{position:relative;z-index:1;width:100%;height:100%;border:0;display:block;background:transparent}
 .wtip{position:absolute;inset:auto 16px 16px;z-index:0;color:#334;font-size:17px;text-align:center}
@@ -78,14 +70,13 @@ button.flash{transform:scale(.92);background:var(--acc);color:#001018}
 .hrs div{background:rgba(255,255,255,.07);border-radius:12px;padding:6px 0}
 .hrs i{display:block;font-style:normal;font-size:22px}
 #hud{position:fixed;inset:0;z-index:6;pointer-events:none;padding:max(12px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
-#chip{display:inline-flex;gap:10px;align-items:center;background:linear-gradient(180deg,rgba(44,56,82,.92),rgba(8,10,18,.94));border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:7px 14px;font-size:13px;color:#dfe6f5;box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25)}
+#chip{display:inline-flex;gap:10px;align-items:center;background:rgba(0,0,0,.5);border-radius:999px;padding:7px 14px;font-size:13px;color:#dfe6f5}
 #chip i{width:9px;height:9px;border-radius:50%;background:#ff5d6c;display:inline-block}
 #chip i.ok{background:#3dff9a}
-#menuBtn{pointer-events:auto;position:absolute;right:14px;bottom:max(18px,env(safe-area-inset-bottom));background:linear-gradient(150deg,rgba(56,68,98,.9),rgba(12,16,28,.92));min-height:60px;padding:0 26px}
-#menu{pointer-events:auto;position:absolute;left:12px;right:12px;bottom:max(92px,calc(env(safe-area-inset-bottom) + 82px));background:linear-gradient(150deg,rgba(56,68,98,.92),rgba(12,16,28,.94));border:1px solid rgba(255,255,255,.24);border-radius:26px;padding:16px;display:grid;gap:10px;max-width:520px;margin:auto;max-height:calc(100% - 150px);overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.25);animation:riseIn .3s ease both}
-@keyframes riseIn{from{opacity:0;transform:translateY(12px)}}
+#menuBtn{pointer-events:auto;position:absolute;right:14px;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass);min-height:60px;padding:0 26px}
+#menu{pointer-events:auto;position:absolute;left:12px;right:12px;bottom:max(92px,calc(env(safe-area-inset-bottom) + 82px));background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:16px;display:grid;gap:10px;max-width:520px;margin:auto;max-height:calc(100% - 150px);overflow:auto}
 #menu[hidden],.tbar[hidden],#ring[hidden],#shot[hidden]{display:none}
-.hudb{pointer-events:auto;position:absolute;bottom:max(18px,env(safe-area-inset-bottom));background:linear-gradient(150deg,rgba(56,68,98,.9),rgba(12,16,28,.92));min-height:60px;width:62px;padding:0;font-size:24px}
+.hudb{pointer-events:auto;position:absolute;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass);min-height:60px;width:62px;padding:0;font-size:24px}
 #shot{pointer-events:auto;position:absolute;inset:0;background:rgba(0,0,0,.88);display:grid;place-content:center;gap:12px;padding:24px;text-align:center;z-index:3}
 #shot img{max-width:84vw;max-height:66vh;border-radius:18px;border:1px solid rgba(255,255,255,.3);-webkit-touch-callout:default}
 #shot p{margin:0;color:#cdd5ea}
@@ -93,8 +84,7 @@ button.flash{transform:scale(.92);background:var(--acc);color:#001018}
 .pctl button{width:80px;min-height:80px;padding:0;font-size:40px;background:var(--glass)}
 #flatBar{top:auto;bottom:max(92px,calc(env(safe-area-inset-bottom) + 84px))}
 #ring{position:absolute;left:0;top:0;width:0;height:0;pointer-events:auto;will-change:transform}
-.app{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;min-height:0;padding:0;border-radius:50%;font-size:26px;border:2px solid rgba(255,255,255,.35);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45);box-shadow:0 14px 30px rgba(0,0,0,.5),0 4px 10px rgba(0,0,0,.4),inset 0 2px 3px rgba(255,255,255,.55),inset 0 -10px 18px rgba(0,0,0,.28),inset 0 0 0 2px rgba(255,255,255,.12);animation:pop .35s cubic-bezier(.2,1.4,.4,1) both}
-.app::after{content:"";position:absolute;inset:3px 6px auto;height:42%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.05));pointer-events:none}
+.app{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;min-height:0;padding:0;border-radius:50%;font-size:26px;border:2px solid rgba(255,255,255,.3);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:pop .35s cubic-bezier(.2,1.4,.4,1) both}
 .app span{display:none;position:absolute;top:64px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;white-space:nowrap;text-shadow:0 1px 4px #000}
 .rclose{width:52px;height:52px;margin:-26px 0 0 -26px;font-size:22px}
 .app.hover{transform:scale(1.18);border-color:#fff;z-index:2}.app.hover span{display:block;font-size:15px;background:rgba(0,0,0,.7);padding:3px 8px;border-radius:8px}
@@ -103,7 +93,7 @@ button.flash{transform:scale(.92);background:var(--acc);color:#001018}
 .kcar{display:inline-block;width:2px;height:30px;background:var(--acc);margin-left:2px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 .krow{display:flex;gap:6px;justify-content:center;margin-bottom:6px}
-.key{min-width:62px;min-height:62px;padding:0;font-size:24px;border-radius:14px;box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3),inset 0 -6px 12px rgba(0,0,0,.2)}
+.key{min-width:62px;min-height:62px;padding:0;font-size:24px;border-radius:14px}
 .key.wide{min-width:260px;font-size:18px}
 .kgo{background:var(--acc);color:#001018}
 .krow button:not(.key){min-height:56px}
@@ -111,13 +101,13 @@ button.flash{transform:scale(.92);background:var(--acc);color:#001018}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 button.sel{border-color:var(--acc);color:var(--acc)}
 #url,#wurl,#castCode{flex:1;min-width:0;font:16px inherit;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:0 14px;min-height:54px}
-.tbar{pointer-events:auto;position:absolute;left:12px;right:12px;top:max(56px,calc(env(safe-area-inset-top) + 46px));display:flex;gap:8px;flex-wrap:wrap;justify-content:center;background:linear-gradient(150deg,rgba(56,68,98,.92),rgba(12,16,28,.94));border:1px solid rgba(255,255,255,.22);border-radius:22px;padding:10px;max-width:520px;margin:auto;box-shadow:0 20px 50px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.25);animation:riseIn .3s ease both}
+.tbar{pointer-events:auto;position:absolute;left:12px;right:12px;top:max(56px,calc(env(safe-area-inset-top) + 46px));display:flex;gap:8px;flex-wrap:wrap;justify-content:center;background:var(--glass);border-radius:22px;padding:10px;max-width:520px;margin:auto}
 .sw{width:54px;padding:0;border:3px solid rgba(255,255,255,.25)}
 .sw.sel{border-color:#fff}
 #score{font:700 22px/54px inherit;padding:0 10px}
 #toast{position:absolute;left:50%;top:130px;transform:translateX(-50%);background:rgba(0,0,0,.75);padding:10px 16px;border-radius:14px;font-size:15px;opacity:0;transition:opacity .3s;width:max-content;max-width:88vw;text-align:center}
 #start{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 80% at 50% 0%,#12324a 0%,#05070c 60%)}
-#start .card{max-width:440px;text-align:left;background:linear-gradient(150deg,rgba(62,80,112,.55),rgba(14,18,30,.85));border:1px solid rgba(255,255,255,.2);border-radius:28px;padding:26px;box-shadow:0 34px 90px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.28);animation:riseIn .5s ease both}
+#start .card{max-width:440px;text-align:left}
 #start h1{font-size:46px;line-height:1.02;margin:0 0 12px;letter-spacing:-.02em}
 #start h1 span{color:var(--acc)}
 #start p{color:#c3cce0;margin:0 0 14px;font-size:17px}
@@ -138,7 +128,6 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 <div id="hud">
   <div id="chip"><i id="dot"></i><span id="chipT">Starting…</span></div>
   <div id="camBar"><button data-act="camBack" id="hCamBack" class="sel">⬅ Back cam</button><button data-act="camFront" id="hCamFront">Front cam ➡</button><button data-act="camSwitch">Switch</button></div>
-  <div id="voiceBar" hidden><span id="voiceT">Agent ready</span><button data-act="agentStop">Stop</button></div>
   <div class="tbar" id="drawBar" hidden>
     <button class="sw sel" data-act="col" data-c="#5ee0ff" style="background:#5ee0ff"></button>
     <button class="sw" data-act="col" data-c="#ff4f9a" style="background:#ff4f9a"></button>
@@ -160,7 +149,7 @@ button.sel{border-color:var(--acc);color:var(--acc)}
     <h3>Camera</h3>
     <div class="row"><button data-act="camBack" id="bCamBack" class="sel">Back camera</button><button data-act="camFront" id="bCamFront">Front camera</button><button data-act="camSwitch">Switch camera</button></div>
     <h3>Daily & live</h3>
-    <div class="row"><button data-act="duaHere">🕌 Prayer & Quran</button><button data-act="newsHere">📰 News</button><button data-act="wxRefresh">☀ Weather ↻</button><button data-act="voice">🎙 Voice</button><button data-act="agent">🤖 Agent</button></div>
+    <div class="row"><button data-act="duaHere">🕌 Prayer & Quran</button><button data-act="newsHere">📰 News</button><button data-act="wxRefresh">☀ Weather ↻</button><button data-act="wxHere">☀ Weather</button></div>
     <h3>PS5 cast</h3>
     <div class="row"><input id="castCode" placeholder="4-digit code from Mac" inputmode="numeric" maxlength="4" autocomplete="off"><button data-act="castGo">Connect</button></div>
     <h3>Browser</h3>
@@ -176,8 +165,6 @@ button.sel{border-color:var(--acc);color:var(--acc)}
   <button id="menuBtn" data-act="menu">Menu</button>
   <button id="shotBtn" class="hudb" data-act="snap" style="left:14px">📸</button>
   <button id="sndBtn" class="hudb" data-act="sound" style="left:88px">🔊</button>
-  <button id="micBtn" class="hudb" data-act="voice" style="left:162px" aria-label="Voice command">🎙</button>
-  <button id="agentBtn" class="hudb" data-act="agent" style="left:236px" aria-label="Live agent mode">🤖 Agent</button>
   <div id="shot" hidden><img id="shotImg" alt="BK Version snapshot"><p>Long-press the picture to save it to Photos</p>
     <div class="row" style="justify-content:center"><button id="shareB">Share</button><button data-act="shotClose">Close</button></div></div>
 </div>
@@ -189,7 +176,7 @@ button.sel{border-color:var(--acc);color:var(--acc)}
     <ul>
       <li>Open this in Safari and allow camera, motion and location (for weather)</li>
       <li>Hold the phone in one hand, keep your other hand in front of the back camera</li>
-      <li>Touch buttons: switch with Back cam / Front cam. Tap 🤖 Agent and say: “play a song”</li>
+      <li>Touch buttons: switch with Back / Front cam. Type a song name in the YouTube panel and tap Search</li>
       <li>Good light makes hand tracking much better</li>
     </ul>
     <button id="go">Start</button>
@@ -258,7 +245,7 @@ const q = (o, s) => o.element.querySelector(s);
 const vid = makePanel(`
   <div class="scr"><iframe class="yt" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
   <div class="yts"><input class="ytSearch" placeholder="Search a song or video…" enterkeyhint="search" autocomplete="off"><button data-act="ytGo">Search</button></div>
-  <div class="ytfallback"><a class="btn ytOpen" target="_blank" rel="noopener" hidden>Open search on YouTube ↗</a></div>
+  <div class="ytfallback"><a class="btn ytOpen" target="_blank" rel="noopener">Open on YouTube ↗</a></div>
   <div class="sub" style="margin-top:8px;text-align:center">If the player is blank, tap the button above. For finger taps inside the player, turn on 👆 Touch mode</div>
   <div class="grab"></div>
   <div class="bar">
@@ -543,7 +530,7 @@ function ytCmd(func, args = []){ yt().contentWindow && yt().contentWindow.postMe
 let ytId = '';
 function loadYT(id){
   ytId = id; const f = yt(); muted = true; ytState = -1; ytTime = 0;
-  const op0 = q(vid, '.ytOpen'); if (op0) op0.hidden = true;
+  const op0 = q(vid, '.ytOpen'); if (op0){ op0.hidden = false; op0.href = 'https://www.youtube.com/watch?v=' + id; }
   const origin = location.origin && location.origin !== 'null' ? '&origin=' + encodeURIComponent(location.origin) : '';
   f.onload = () => f.contentWindow.postMessage(JSON.stringify({event: 'listening', id: 1, channel: 'widget'}), '*');
   f.src = `https://www.youtube.com/embed/${id}?enablejsapi=1&playsinline=1&rel=0&mute=1${origin}`;
@@ -552,7 +539,7 @@ function loadYT(id){
 function ytSearch(qy){
   const query = (qy || '').trim(); if (!query) return toast('Type a song or video name to search');
   const id = parseId(query);
-  const open = q(vid, '.ytOpen'); if (open){ open.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query); open.hidden = !!id; }
+  const open = q(vid, '.ytOpen'); if (open){ open.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query); open.hidden = false; }
   const f = yt(); muted = true; ytState = -1; ytTime = 0;
   const origin = location.origin && location.origin !== 'null' ? '&origin=' + encodeURIComponent(location.origin) : '';
   if (id){ ytId = id; f.onload = () => f.contentWindow.postMessage(JSON.stringify({event: 'listening', id: 1, channel: 'widget'}), '*'); f.src = `https://www.youtube.com/embed/${id}?enablejsapi=1&playsinline=1&rel=0&mute=1${origin}`; }
@@ -825,217 +812,6 @@ async function switchCamera(facing){
     syncCamBtns();
   } finally { camSwitching = false; syncCamBtns(); }
 }
-let voiceRec = null, agentOn = false, voiceWanted = false, voiceBlocked = false, voiceRestartDelay = 450, voiceHideT = null, voiceErrMsg = '';
-function setVoiceBar(t){
-  const bar = $('#voiceBar'), tx = $('#voiceT');
-  if (!bar || !tx) return;
-  bar.hidden = false; tx.textContent = t;
-  clearTimeout(voiceHideT);
-}
-function hideVoiceBarSoon(ms){
-  clearTimeout(voiceHideT);
-  voiceHideT = setTimeout(() => { const bar = $('#voiceBar'); if (bar && !agentOn) bar.hidden = true; }, ms || 2500);
-}
-let softVoice = null;
-function pickSoftVoice(){
-  try {
-    const vs = speechSynthesis.getVoices() || [];
-    if (!vs.length) return null;
-    const en = vs.filter(v => /^en[-_]/i.test(v.lang || '') || /english/i.test(v.name || ''));
-    const pool = en.length ? en : vs;
-    const softNames = [/female/, /zira/, /aria/, /jenny/, /samantha/, /serena/, /fiona/, /kate/, /karen/, /google uk english female/, /google us english/, /heera/, /priya/, /veena/];
-    const scored = pool.map(v => {
-      const n = (v.name || '').toLowerCase(), lang = (v.lang || '').toLowerCase();
-      let sc = 0;
-      if (/google (uk|us) english/.test(n)) sc += 60;
-      if (/female/.test(n)) sc += 35;
-      if (softNames.some(rx => rx.test(n))) sc += 30;
-      if (/monica|monika/.test(n)) sc += 18;
-      if (/en-gb/.test(lang)) sc += 14;
-      else if (/en-us/.test(lang)) sc += 10;
-      else if (/^en[-_]/.test(lang)) sc += 6;
-      if (v.default) sc += 4;
-      if (/david|daniel|alex|fred|male|robot|espeak|mbrola|pico/.test(n)) sc -= 45;
-      return [sc, v];
-    }).sort((a, b) => b[0] - a[0]);
-    return scored.length ? scored[0][1] : null;
-  } catch { return null; }
-}
-function refreshSoftVoice(){
-  const v = pickSoftVoice();
-  if (v) softVoice = v;
-  return softVoice;
-}
-if ('speechSynthesis' in window){
-  refreshSoftVoice();
-  try { speechSynthesis.addEventListener('voiceschanged', refreshSoftVoice); } catch {}
-  try { speechSynthesis.onvoiceschanged = refreshSoftVoice; } catch {}
-}
-function speakShort(t){
-  try {
-    if (!('speechSynthesis' in window) || !t) return;
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(String(t).slice(0, 180));
-    const v = refreshSoftVoice() || softVoice;
-    if (v){ u.voice = v; u.lang = v.lang || 'en-US'; }
-    else u.lang = 'en-US';
-    u.rate = 0.9; u.pitch = 1.1; u.volume = 0.85;
-    speechSynthesis.speak(u);
-  } catch {}
-}
-function syncAgentBtn(){
-  const ab = $('#agentBtn');
-  if (ab){ ab.textContent = agentOn ? '🤖 Agent ON' : '🤖 Agent'; ab.classList.toggle('sel', agentOn); }
-  const mb = $('#micBtn'); if (mb && !voiceRec) mb.textContent = '🎙';
-}
-function stopVoice(all){
-  voiceWanted = false;
-  if (all) agentOn = false;
-  voiceBlocked = false;
-  const r = voiceRec; voiceRec = null;
-  if (r){ try { r.stop(); } catch {} try { r.abort(); } catch {} }
-  syncAgentBtn();
-  if (all){ setVoiceBar('Agent off — tap 🤖 Agent again'); hideVoiceBarSoon(2500); }
-}
-function toggleAgent(){
-  if (agentOn){ stopVoice(true); toast('Agent off'); return; }
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR){
-    setVoiceBar('Voice is not supported in this browser — use Chrome on Android, or use the touch buttons');
-    toast('Voice commands need Chrome on Android — use the touch buttons here', 5000);
-    hideVoiceBarSoon(6000);
-    return;
-  }
-  agentOn = true; voiceWanted = true; voiceBlocked = false;
-  if (voiceRec){ try { voiceRec.stop(); } catch {} voiceRec = null; }
-  syncAgentBtn();
-  setVoiceBar('Agent ON — listening… say: play a song, open news, front camera');
-  toast('Agent ON — say: play a song, open news, front camera', 4000);
-  speakShort('Agent on. I am listening.');
-  startVoiceSession();
-}
-function startVoiceSession(){
-  if (!voiceWanted || voiceBlocked) return;
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return;
-  const mb = $('#micBtn');
-  const r = new SR(); voiceRec = r;
-  r.lang = 'en-US'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
-  voiceErrMsg = '';
-  r.onstart = () => { if (mb) mb.textContent = '●'; if (agentOn) setVoiceBar('🎙 Listening… speak now'); };
-  r.onresult = e => {
-    let interim = '', finalT = '';
-    for (let k = 0; k < e.results.length; k++){
-      const res = e.results[k];
-      if (res.isFinal) finalT += res[0].transcript + ' ';
-      else interim += res[0].transcript + ' ';
-    }
-    interim = interim.trim(); finalT = finalT.trim();
-    if (interim && !finalT) setVoiceBar('🎙 ' + interim);
-    if (finalT){
-      setVoiceBar('🎙 ' + finalT);
-      toast('Heard: "' + finalT + '"', 3000);
-      const reply = handleVoice(finalT) || '';
-      if (reply){ speakShort(reply); voiceRestartDelay = 1700; } else voiceRestartDelay = 450;
-      if (!agentOn) voiceWanted = false;
-    }
-  };
-  r.onerror = e => {
-    const err = (e && e.error) || '';
-    if (err === 'not-allowed' || err === 'service-not-allowed'){
-      voiceBlocked = true; agentOn = false; voiceWanted = false;
-      voiceErrMsg = 'Microphone is blocked — allow Microphone in site settings, then tap 🤖 Agent again';
-      setVoiceBar(voiceErrMsg); toast(voiceErrMsg, 6000); syncAgentBtn();
-    } else if (err === 'no-speech'){
-      voiceErrMsg = 'I did not hear anything — please speak again';
-      setVoiceBar(agentOn ? '🎙 Listening… I did not hear anything, please speak again' : voiceErrMsg);
-      voiceRestartDelay = 450;
-    } else if (err === 'network'){
-      voiceErrMsg = 'No voice came through because of the network — try again';
-      setVoiceBar(voiceErrMsg); toast(voiceErrMsg, 4000);
-      voiceRestartDelay = 1800;
-    } else if (err !== 'aborted' && err !== ''){
-      voiceErrMsg = 'Your voice was not clear — try again';
-      setVoiceBar(voiceErrMsg); toast(voiceErrMsg, 4000);
-      voiceRestartDelay = 800;
-    }
-  };
-  r.onend = () => {
-    if (voiceRec === r) voiceRec = null;
-    if (mb) mb.textContent = '🎙';
-    syncAgentBtn();
-    if (voiceWanted && agentOn && !voiceBlocked){
-      const d = voiceRestartDelay || 450; voiceRestartDelay = 450;
-      setTimeout(() => { if (voiceWanted && agentOn && !voiceBlocked && !voiceRec) startVoiceSession(); }, d);
-    } else if (!agentOn){
-      if (!voiceBlocked) hideVoiceBarSoon(3000); else hideVoiceBarSoon(6000);
-    }
-  };
-  try { r.start(); } catch { voiceRec = null; if (mb) mb.textContent = '🎙'; setVoiceBar('Voice could not start — tap again'); toast('Voice could not start — tap again', 4000); if (!agentOn) voiceWanted = false; }
-}
-function voiceCmd(){
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR){
-    setVoiceBar('Voice is not supported in this browser — use Chrome on Android');
-    toast('Voice commands need Chrome on Android — use the touch buttons here', 5000);
-    hideVoiceBarSoon(6000);
-    return;
-  }
-  if (agentOn){ toggleAgent(); return; }
-  if (voiceRec){ stopVoice(false); setVoiceBar('Listening stopped'); hideVoiceBarSoon(2000); return; }
-  voiceWanted = true; voiceBlocked = false;
-  setVoiceBar('🎙 Listening… say: play a song');
-  toast('Listening… say: play a song, front camera, open news', 3000);
-  startVoiceSession();
-}
-function cleanQ(q){
-  return (q || '').trim()
-    .replace(/\bon\s+(youtube|you\s*tube)\s*(par|pe)?\b/gi, '')
-    .replace(/\byoutube\b/gi, '')
-    .replace(/\b(please|bhai|song|gaana|gana|video)\b/gi, '')
-    .replace(/\s+/g, ' ')
-    .replace(/^[\s,.\-]+|[\s,.\-]+$/g, '')
-    .trim();
-}
-function handleVoice(t){
-  const s = ' ' + t.toLowerCase() + ' ';
-  if (/\b(agent\s*(band|stop|off)|voice\s*(band|stop|off)|sunna\s*band|awaz\s*band)\b/.test(s) || s.includes('agent band') || s.includes('agent stop')){ stopVoice(true); return 'Agent off'; }
-  if (/selfie camera|front camera|aage wala camera|aagey wala camera|samne wala camera|saa?mne wala/.test(s) || (/\bfront\b/.test(s) && /\bcamera\b|cam\b/.test(s))){ switchCamera('user'); return 'Switching to the front camera'; }
-  if (/back camera|rear camera|peeche wala|pichla camera|peeche wala camera|pichla/.test(s) || (/\bback\b|\brear\b/.test(s) && /\bcamera\b|cam\b/.test(s))){ switchCamera('environment'); return 'Switching to the back camera'; }
-  if (/switch camera|camera switch|camera badlo|dusra camera|doosra camera|dusre camera|doosre camera/.test(s) || (/\bcamera\b/.test(s) && /\b(change|badlo)\b/.test(s))){ switchCamera(); return 'Switching camera'; }
-  if (/prayer|namaz|quran|hadith|dua/.test(s)){ acts.duaHere(); return 'Opening the prayer and daily panel'; }
-  if (/news|headlines|khabrein|khabar|samachar/.test(s)){ acts.newsHere(); return 'Opening the news headlines'; }
-  if (/weather|mausam|temperature/.test(s)){ front(wx); loadWeather(); toast('Refreshing live weather…', 3000); return 'Refreshing the weather'; }
-  if (/maps|map kholo|rasta|navigation/.test(s)){ acts.maps(); return 'Opening maps'; }
-  if (/stocks|stock|market|tradingview/.test(s)){ acts.stHere(); return 'Opening the markets panel'; }
-  if (/spotify/.test(s)){ acts.spotify(); return 'Opening Spotify'; }
-  if (/menu kholo|menu open|open menu/.test(s)){ toggleMenu(true); return 'Opening the menu'; }
-  if (/drawing|\bdraw\b/.test(s)){ acts.draw(); return 'Drawing mode is on — pinch and move to draw'; }
-  if (/game khelo|pop game|\bgame\b/.test(s)){ acts.game(); return 'Starting the game'; }
-  let m = null;
-  m = t.match(/(?:gaana|gana)\s+(?:chalao|lagao|sunao|bajao|play|search)?\s*(.+)$/i) ||
-      t.match(/(?:chalao|lagao|sunao|bajao|play|search)\s+(?:song\s+)?(?:search\s+)?(.+)$/i) ||
-      t.match(/song\s+(?:search\s+|chalao\s+|lagao\s+)?(.+)$/i) ||
-      (/\byoutube\b/i.test(t) ? t.match(/youtube\s*(?:par|pe|play|search)?\s*(.*)$/i) : null);
-  if (m){
-    const qy = cleanQ(m[1] || '');
-    if (qy && qy.length > 1){ front(vid); ytSearch(qy); return 'Searching YouTube for ' + qy; }
-    if (/\byoutube\b/i.test(t)){ front(vid); toast('YouTube panel is open — say or type a song name', 4000); return 'YouTube panel is open — say a song name'; }
-  }
-  let g = t.match(/(?:search|dhundo|find|dhoondho)\s+(?:karo\s+|kar\s+)?(.+)$/i) || t.match(/^(.+?)\s+(?:search|dhundo|dhoondho)\s*(?:karo|kar|batao)?$/i) || t.match(/(?:batao)\s+(.+)$/i);
-  if (g){
-    const qy = cleanQ(g[1] || '');
-    if (qy && qy.length > 1){
-      if (/news|khabar|khabrein|headline/.test(qy.toLowerCase())){ acts.newsHere(); return 'Looking at news for ' + qy; }
-      if (/weather|mausam/.test(qy.toLowerCase())){ front(wx); loadWeather(); return 'Checking the weather'; }
-      openWeb(qy); front(web); toast('Live web search: ' + qy, 4000); return 'Searching the web for ' + qy;
-    }
-  }
-  if (/\byoutube\b/i.test(t)){ front(vid); return 'YouTube panel is open — say a song name'; }
-  setVoiceBar('🎙 "' + t + '" — I did not understand. Say: play a song');
-  toast('I did not understand "' + t + '" — say: play a song, open news, front camera', 4500);
-  return 'I did not understand — please speak again';
-}
 const acts = {
   menu: () => toggleMenu(), close: () => toggleMenu(false),
   play: () => ytCmd(ytState === 1 ? 'pauseVideo' : 'playVideo'),
@@ -1084,7 +860,6 @@ const acts = {
   swapLR: () => { swapLR = !swapLR; toast('Swapped. Your hands are now labelled the other way'); },
   camBack: () => switchCamera('environment'), camFront: () => switchCamera('user'), camSwitch: () => switchCamera(),
   ytGo: () => ytSearch(q(vid, '.ytSearch').value),
-  voice: () => voiceCmd(), agent: () => toggleAgent(), agentStop: () => stopVoice(true),
   wxRefresh: () => { loadWeather(); toast('Weather refreshing…'); },
   duaHere: () => { front(dua); loadDua(); }, duaRefresh: () => loadDua(), duaClose: () => { dua.element.hidden = true; },
   newsHere: () => { front(news); loadNews(); }, newsRefresh: () => loadNews(), newsClose: () => { news.element.hidden = true; },
