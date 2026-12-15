@@ -21,12 +21,18 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 -
 #gl{z-index:3}#fx{z-index:4}#hands{z-index:5}
 #world{position:fixed;inset:0;z-index:2}
 #world>div{pointer-events:none}
-.panel{pointer-events:auto;touch-action:none;background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:14px;color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.45);outline:3px solid transparent;outline-offset:4px;transition:outline-color .15s}
+.panel{pointer-events:auto;touch-action:none;background:linear-gradient(145deg,rgba(255,255,255,.13),var(--glass) 42%,rgba(8,12,22,.9));border:1px solid rgba(255,255,255,.2);border-radius:26px;padding:14px;color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -18px 34px rgba(0,0,0,.3),0 36px 90px rgba(0,0,0,.55),0 10px 26px rgba(0,0,0,.35);outline:3px solid transparent;outline-offset:4px;transition:outline-color .15s;transform-style:preserve-3d}
 .panel.aim{outline-color:rgba(94,224,255,.45)}
 .panel.held{outline-color:var(--acc)}
 .panel[hidden]{display:none}
 .scr{border-radius:16px;overflow:hidden;background:#000;aspect-ratio:16/9}
-.scr{transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.scr{transform:translateZ(14px);-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.grab{transform:translateZ(8px)}
+.yts{display:flex;gap:8px;margin-top:12px}
+.yts input{flex:1;min-width:0;min-height:54px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.38);color:var(--ink);font:600 18px/1 inherit;padding:0 18px}
+.yts input::placeholder{color:rgba(244,247,255,.55)}
+.ytfallback{display:flex;justify-content:center;margin-top:8px}
+.ytfallback .btn{min-height:44px;font-size:16px}
 .scr iframe{width:100%;height:100%;border:0;display:block}
 .scr canvas{width:100%;height:100%;display:block;background:#000}
 .grab{height:34px;display:flex;align-items:center;justify-content:center}
@@ -142,7 +148,7 @@ button.sel{border-color:var(--acc);color:var(--acc)}
     <h3>Drawings</h3>
     <div class="row"><button data-act="clearDraw">Clear drawings</button><button data-act="keepDraw" id="bKeep">Keep drawings: Off</button></div>
     <h3>Play a YouTube link</h3>
-    <div class="row"><input id="url" placeholder="Paste a YouTube link" inputmode="url" autocomplete="off"><button data-act="load">Play</button></div>
+    <div class="row"><input id="url" placeholder="YouTube link or song search" autocomplete="off"><button data-act="load">Play</button></div>
     <div class="row"><button data-act="close">Close menu</button></div>
   </div>
   <button id="menuBtn" data-act="menu">Menu</button>
@@ -226,6 +232,8 @@ function makePanel(html, w, cls, dist){
 const q = (o, s) => o.element.querySelector(s);
 const vid = makePanel(`
   <div class="scr"><iframe class="yt" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+  <div class="yts"><input class="ytSearch" placeholder="Search a song or video…" enterkeyhint="search" autocomplete="off"><button data-act="ytGo">Search</button></div>
+  <div class="ytfallback"><a class="btn ytOpen" target="_blank" rel="noopener" hidden>Open search on YouTube ↗</a></div>
   <div class="grab"></div>
   <div class="bar">
     <button data-act="back">−10s</button><button data-act="play" class="playB">Play</button><button data-act="fwd">+10s</button>
@@ -343,7 +351,8 @@ function stockOverview(){
 }
 let kText = '';
 const kShow = () => { q(kb, '.ktext').textContent = kText; };
-function front(o, yOff = 0, yaw = 0){ o.element.hidden = false; toggleMenu(false); const d = fwd().applyAxisAngle(UP, yaw); d.y += yOff; place(o, d.normalize(), o.userData.dist); }
+function panelIntro(o){ if (o) o.userData.intro = performance.now(); }
+function front(o, yOff = 0, yaw = 0){ o.element.hidden = false; toggleMenu(false); const d = fwd().applyAxisAngle(UP, yaw); d.y += yOff; place(o, d.normalize(), o.userData.dist); panelIntro(o); }
 const webHist = [];
 function openWeb(u, push = true){
   if (!/^https?:\/\//i.test(u)) u = /\.[a-z]{2,}(\/|$)/i.test(u) && !/\s/.test(u) ? 'https://' + u : 'https://en.m.wikipedia.org/w/index.php?search=' + encodeURIComponent(u);
@@ -370,6 +379,8 @@ function layout(){
   place(web, f.clone().applyAxisAngle(UP, -0.7), web.userData.dist);
   place(clock, f.clone().applyAxisAngle(UP, 0.6).add(new THREE.Vector3(0, .22, 0)), clock.userData.dist);
   place(wx, f.clone().applyAxisAngle(UP, 0.6).add(new THREE.Vector3(0, -.2, 0)), wx.userData.dist);
+  info.rotateY(.22); web.rotateY(.18); clock.rotateY(-.16); wx.rotateY(-.2);
+  for (const o of [vid, info, web, clock, wx]) panelIntro(o);
 }
 function resizeP(o, k){ o.userData.dist = THREE.MathUtils.clamp(o.userData.dist * k, 420, 3000); place(o, o.position.clone(), o.userData.dist); }
 
@@ -410,11 +421,24 @@ function ytCmd(func, args = []){ yt().contentWindow && yt().contentWindow.postMe
 let ytId = '';
 function loadYT(id){
   ytId = id; const f = yt(); muted = true; ytState = -1; ytTime = 0;
+  const op0 = q(vid, '.ytOpen'); if (op0) op0.hidden = true;
   const origin = location.origin && location.origin !== 'null' ? '&origin=' + encodeURIComponent(location.origin) : '';
   f.onload = () => f.contentWindow.postMessage(JSON.stringify({event: 'listening', id: 1, channel: 'widget'}), '*');
   f.src = `https://www.youtube.com/embed/${id}?enablejsapi=1&playsinline=1&rel=0&mute=1${origin}`;
   syncBtns();
 }
+function ytSearch(qy){
+  const query = (qy || '').trim(); if (!query) return toast('Type a song or video name to search');
+  const id = parseId(query);
+  const open = q(vid, '.ytOpen'); if (open){ open.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query); open.hidden = !!id; }
+  const f = yt(); muted = true; ytState = -1; ytTime = 0;
+  const origin = location.origin && location.origin !== 'null' ? '&origin=' + encodeURIComponent(location.origin) : '';
+  if (id){ ytId = id; f.onload = () => f.contentWindow.postMessage(JSON.stringify({event: 'listening', id: 1, channel: 'widget'}), '*'); f.src = `https://www.youtube.com/embed/${id}?enablejsapi=1&playsinline=1&rel=0&mute=1${origin}`; }
+  else { ytId = ''; f.onload = null; f.src = `https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(query)}&playsinline=1&rel=0&mute=1${origin}`; }
+  syncBtns();
+  toast(id ? 'Playing. Tap the speaker once for sound' : 'Search results loading — if the player stays blank, tap Open search on YouTube under it');
+}
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target) return; if ((e.target.classList && e.target.classList.contains('ytSearch')) || e.target.id === 'url') ytSearch(e.target.value); });
 addEventListener('message', e => {
   if (!/youtube/.test(e.origin)) return;
   let d; try { d = JSON.parse(e.data); } catch { return; }
@@ -704,10 +728,11 @@ const acts = {
   kStock: () => { let t = kText.trim().toUpperCase().replace(/\s+/g, ''); if (!t) return toast('Type a stock symbol, like AAPL or BTCUSD'); stockChart(t, t); front(stocks); },
   swapLR: () => { swapLR = !swapLR; toast('Swapped. Your hands are now labelled the other way'); },
   camBack: () => switchCamera('environment'), camFront: () => switchCamera('user'), camSwitch: () => switchCamera(),
+  ytGo: () => ytSearch(q(vid, '.ytSearch').value),
   recenter: () => { layout(); objects.forEach((o, i) => o.position.copy(flatFwd().applyAxisAngle(UP, (i - (objects.length - 1) / 2) * .35)).multiplyScalar(900)); toast('Moved everything in front of you'); },
   skel: e => { showSkel = !showSkel; e.textContent = showSkel ? 'Hide hands' : 'Show hands'; },
   wx: e => { wx.element.hidden = !wx.element.hidden; e.textContent = wx.element.hidden ? 'Show weather' : 'Hide weather'; },
-  load: () => { const id = parseId($('#url').value); if (!id) return toast('That does not look like a YouTube link'); loadYT(id); toggleMenu(false); toast('Loaded. Pinch Play, then tap Unmute on the video once for sound'); },
+  load: () => { const v = $('#url').value.trim(); if (!v) return toast('Paste a YouTube link, or type a song name to search'); ytSearch(v); toggleMenu(false); },
   draw: () => { setMode('draw'); toast('Pinch and move to draw. Hand closer = nearer'); },
   game: () => startGame(),
   obj: () => { addObject(); toggleMenu(false); },
@@ -1058,6 +1083,7 @@ function loop(now){
   updGame(dt, tips); animObjects(dt, now / 1000);
   if (world === 'space') drawEnv();
   drawFx(dt);
+  for (const o of panels){ const t0 = o.userData.intro; if (!t0) continue; const k = Math.min(1, (now - t0) / 420), e = 1 - Math.pow(1 - k, 3); o.scale.setScalar(.92 + .08 * e); if (k >= 1){ o.userData.intro = 0; o.scale.setScalar(1); } }
   gl.render(glScene, camera); if (!flatO) css.render(scene, camera);
   if (now - fpsT > 1000){
     fps = frames; frames = 0; fpsT = now;
