@@ -11,7 +11,7 @@
    PICTURE: floating glass screens + real 3D objects over the live camera, ghost hands
    COLOUR and TYPE: near-black glass, white ink, cyan #5ee0ff accent; system UI font
    LAYOUT: full-bleed camera, 3D panels, small HUD chip + menu sheet + tool bars */
-:root{--acc:#5ee0ff;--glass:rgba(18,20,28,.78);--ink:#f4f7ff}
+:root{--acc:#5ee0ff;--holo:rgba(94,224,255,.55);--glass:rgba(18,20,28,.78);--ink:#f4f7ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
 #cam,#env,#gl,#fx,#hands{position:fixed;inset:0;width:100%;height:100%}
@@ -21,12 +21,13 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 -
 #gl{z-index:3}#fx{z-index:4}#hands{z-index:5}
 #world{position:fixed;inset:0;z-index:2}
 #world>div{pointer-events:none}
-.panel{pointer-events:auto;touch-action:none;background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:14px;color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.45);outline:3px solid transparent;outline-offset:4px;transition:outline-color .15s}
+.panel{pointer-events:auto;touch-action:none;background:linear-gradient(145deg,rgba(94,224,255,.16),var(--glass) 42%,rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.22);border-radius:26px;padding:14px;color:var(--ink);box-shadow:0 34px 90px rgba(0,0,0,.55),0 0 0 1px rgba(94,224,255,.14),0 0 36px rgba(94,224,255,.18),inset 0 1px 0 rgba(255,255,255,.38),inset 0 -20px 36px rgba(94,224,255,.09);outline:3px solid transparent;outline-offset:4px;transition:outline-color .15s}
 .panel.aim{outline-color:rgba(94,224,255,.45)}
 .panel.held{outline-color:var(--acc)}
 .panel[hidden]{display:none}
 .scr{border-radius:16px;overflow:hidden;background:#000;aspect-ratio:16/9}
-.scr{transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.scr{position:relative;transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:inset 0 0 0 1px rgba(94,224,255,.28),inset 0 14px 28px rgba(255,255,255,.07),inset 0 -20px 30px rgba(0,0,0,.45),0 0 22px rgba(94,224,255,.14)}
+.scr::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(115deg,transparent 30%,rgba(94,224,255,.25) 47%,rgba(255,255,255,.55) 52%,transparent 70%);background-size:260% 100%;background-position:130% 0;border-radius:16px;box-shadow:inset 0 0 0 1px rgba(94,224,255,.4),inset 0 0 30px rgba(94,224,255,.18)}
 .yts{display:flex;gap:8px;margin-top:12px}
 .yts input{flex:1;min-width:0;min-height:54px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.38);color:var(--ink);font:600 18px/1 inherit;padding:0 18px}
 .yts input::placeholder{color:rgba(244,247,255,.55)}
@@ -37,13 +38,20 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 -
 .panel input{touch-action:manipulation}
 #camBar{position:absolute;top:max(58px,calc(env(safe-area-inset-top) + 48px));left:14px;display:flex;gap:8px;pointer-events:auto;z-index:4}
 #camBar button{min-height:54px;padding:0 16px;font-size:15px}
+#swipeBar{position:absolute;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:10px;pointer-events:auto;z-index:4}
+#swipeBar button{min-height:60px;padding:0 20px;background:linear-gradient(180deg,rgba(94,224,255,.38),rgba(94,224,255,.13));border-color:rgba(94,224,255,.7);box-shadow:0 10px 26px rgba(0,0,0,.45),0 0 20px rgba(94,224,255,.3),inset 0 1px 0 rgba(255,255,255,.55)}
+.panel.holo-in{animation:holoPanel .65s ease-out both}
+@keyframes holoPanel{0%{opacity:.15;filter:brightness(1.7) saturate(1.7)}100%{opacity:1;filter:brightness(1) saturate(1)}}
+.panel.holo-in .scr::after{animation:holoScan .65s ease-out both}
+@keyframes holoScan{0%{opacity:0;background-position:130% 0}15%{opacity:1}100%{opacity:0;background-position:-50% 0}}
+@media (prefers-reduced-motion:reduce){.panel.holo-in,.panel.holo-in .scr::after,.app{animation:none!important}}
 .scr iframe{width:100%;height:100%;border:0;display:block}
 .scr canvas{width:100%;height:100%;display:block;background:#000}
 .grab{height:34px;display:flex;align-items:center;justify-content:center}
 .grab::after{content:"";width:150px;height:9px;border-radius:9px;background:rgba(255,255,255,.4)}
 .held .grab::after{background:var(--acc)}
 .bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-button{font:600 18px/1 inherit;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;min-height:54px;padding:0 20px;cursor:pointer;transition:transform .12s,background .12s}
+button{font:600 18px/1 inherit;color:var(--ink);background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.07));border:1px solid rgba(94,224,255,.3);border-radius:999px;min-height:54px;padding:0 20px;cursor:pointer;transition:transform .12s,background .12s;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px rgba(0,0,0,.3)}
 button.hover{background:rgba(94,224,255,.25);border-color:var(--acc)}
 button.flash{transform:scale(.92);background:var(--acc);color:#001018}
 .wbar,.wlinks{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
@@ -70,11 +78,11 @@ button.flash{transform:scale(.92);background:var(--acc);color:#001018}
 .hrs div{background:rgba(255,255,255,.07);border-radius:12px;padding:6px 0}
 .hrs i{display:block;font-style:normal;font-size:22px}
 #hud{position:fixed;inset:0;z-index:6;pointer-events:none;padding:max(12px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
-#chip{display:inline-flex;gap:10px;align-items:center;background:rgba(0,0,0,.5);border-radius:999px;padding:7px 14px;font-size:13px;color:#dfe6f5}
+#chip{display:inline-flex;gap:10px;align-items:center;background:linear-gradient(180deg,rgba(94,224,255,.14),rgba(0,0,0,.55));border:1px solid rgba(94,224,255,.25);border-radius:999px;padding:7px 14px;font-size:13px;color:#dfe6f5;box-shadow:0 10px 24px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.3)}
 #chip i{width:9px;height:9px;border-radius:50%;background:#ff5d6c;display:inline-block}
 #chip i.ok{background:#3dff9a}
 #menuBtn{pointer-events:auto;position:absolute;right:14px;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass);min-height:60px;padding:0 26px}
-#menu{pointer-events:auto;position:absolute;left:12px;right:12px;bottom:max(92px,calc(env(safe-area-inset-bottom) + 82px));background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:16px;display:grid;gap:10px;max-width:520px;margin:auto;max-height:calc(100% - 150px);overflow:auto}
+#menu{pointer-events:auto;position:absolute;left:12px;right:12px;bottom:max(92px,calc(env(safe-area-inset-bottom) + 82px));background:linear-gradient(160deg,rgba(94,224,255,.14),var(--glass) 45%,rgba(255,255,255,.06));border:1px solid rgba(94,224,255,.3);border-radius:26px;padding:16px;display:grid;gap:10px;max-width:520px;margin:auto;max-height:calc(100% - 150px);overflow:auto;box-shadow:0 30px 70px rgba(0,0,0,.55),0 0 28px rgba(94,224,255,.16),inset 0 1px 0 rgba(255,255,255,.3)}
 #menu[hidden],.tbar[hidden],#ring[hidden],#shot[hidden]{display:none}
 .hudb{pointer-events:auto;position:absolute;bottom:max(18px,env(safe-area-inset-bottom));background:var(--glass);min-height:60px;width:62px;padding:0;font-size:24px}
 #shot{pointer-events:auto;position:absolute;inset:0;background:rgba(0,0,0,.88);display:grid;place-content:center;gap:12px;padding:24px;text-align:center;z-index:3}
@@ -84,7 +92,7 @@ button.flash{transform:scale(.92);background:var(--acc);color:#001018}
 .pctl button{width:80px;min-height:80px;padding:0;font-size:40px;background:var(--glass)}
 #flatBar{top:auto;bottom:max(92px,calc(env(safe-area-inset-bottom) + 84px))}
 #ring{position:absolute;left:0;top:0;width:0;height:0;pointer-events:auto;will-change:transform}
-.app{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;min-height:0;padding:0;border-radius:50%;font-size:26px;border:2px solid rgba(255,255,255,.3);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.4);animation:pop .35s cubic-bezier(.2,1.4,.4,1) both}
+.app{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;min-height:0;padding:0;border-radius:50%;font-size:26px;border:2px solid rgba(255,255,255,.45);color:#fff;background-image:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 55%);box-shadow:0 14px 30px rgba(0,0,0,.5),0 0 18px rgba(94,224,255,.28),inset 0 2px 3px rgba(255,255,255,.7),inset 0 -12px 18px rgba(0,0,0,.38);animation:pop .35s cubic-bezier(.2,1.4,.4,1) both}
 .app span{display:none;position:absolute;top:64px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;white-space:nowrap;text-shadow:0 1px 4px #000}
 .rclose{width:52px;height:52px;margin:-26px 0 0 -26px;font-size:22px}
 .app.hover{transform:scale(1.18);border-color:#fff;z-index:2}.app.hover span{display:block;font-size:15px;background:rgba(0,0,0,.7);padding:3px 8px;border-radius:8px}
@@ -101,7 +109,7 @@ button.flash{transform:scale(.92);background:var(--acc);color:#001018}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 button.sel{border-color:var(--acc);color:var(--acc)}
 #url,#wurl,#castCode{flex:1;min-width:0;font:16px inherit;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:0 14px;min-height:54px}
-.tbar{pointer-events:auto;position:absolute;left:12px;right:12px;top:max(56px,calc(env(safe-area-inset-top) + 46px));display:flex;gap:8px;flex-wrap:wrap;justify-content:center;background:var(--glass);border-radius:22px;padding:10px;max-width:520px;margin:auto}
+.tbar{pointer-events:auto;position:absolute;left:12px;right:12px;top:max(56px,calc(env(safe-area-inset-top) + 46px));display:flex;gap:8px;flex-wrap:wrap;justify-content:center;background:linear-gradient(160deg,rgba(94,224,255,.14),var(--glass) 50%);border:1px solid rgba(94,224,255,.28);border-radius:22px;padding:10px;max-width:520px;margin:auto;box-shadow:0 22px 50px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.3)}
 .sw{width:54px;padding:0;border:3px solid rgba(255,255,255,.25)}
 .sw.sel{border-color:#fff}
 #score{font:700 22px/54px inherit;padding:0 10px}
@@ -128,6 +136,7 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 <div id="hud">
   <div id="chip"><i id="dot"></i><span id="chipT">Starting…</span></div>
   <div id="camBar"><button data-act="camBack" id="hCamBack" class="sel">⬅ Back cam</button><button data-act="camFront" id="hCamFront">Front cam ➡</button><button data-act="camSwitch">Switch</button></div>
+  <div id="swipeBar"><button data-act="prevFeature" aria-label="Previous feature">‹ Prev</button><button data-act="nextFeature" aria-label="Next feature">Next ›</button></div>
   <div class="tbar" id="drawBar" hidden>
     <button class="sw sel" data-act="col" data-c="#5ee0ff" style="background:#5ee0ff"></button>
     <button class="sw" data-act="col" data-c="#ff4f9a" style="background:#ff4f9a"></button>
@@ -177,6 +186,7 @@ button.sel{border-color:var(--acc);color:var(--acc)}
       <li>Open this in Safari and allow camera, motion and location (for weather)</li>
       <li>Hold the phone in one hand, keep your other hand in front of the back camera</li>
       <li>Touch buttons: switch with Back / Front cam. Type a song name in the YouTube panel and tap Search</li>
+      <li>Swipe left or right, or tap Prev / Next, to flip features in full 3D hologram</li>
       <li>Good light makes hand tracking much better</li>
     </ul>
     <button id="go">Start</button>
@@ -258,6 +268,7 @@ const info = makePanel(`
   <p><b>Pinch</b> thumb + index also clicks</p>
   <p><b>Pinch + hold</b> on a screen to move it, on a 3D object to spin it</p>
   <p><b>Both hands pinching</b>, pull apart to resize</p>
+  <p><b>Swipe left / right</b> with your finger (or flick a pointing finger) to flip features in 3D hologram</p>
   <p><b>Open palm, hold still</b> for the menu</p>`, 400, 'info');
 const web = makePanel(`
   <div class="wbar"><button data-act="wBack">Back</button><button data-act="wReload">Reload</button>
@@ -364,7 +375,72 @@ function stockOverview(){
 }
 let kText = '';
 const kShow = () => { q(kb, '.ktext').textContent = kText; };
-function front(o, yOff = 0, yaw = 0){ o.element.hidden = false; toggleMenu(false); const d = fwd().applyAxisAngle(UP, yaw); d.y += yOff; place(o, d.normalize(), o.userData.dist); }
+let lastFeature = null, lastSwipeDir = 1, featureSwipeCool = 0;
+const holoAnims = new Map();
+const holoReduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+function holoCancel(o){
+  const a = holoAnims.get(o); if (!a) return;
+  o.position.copy(a.toPos); o.quaternion.copy(a.toQ); o.scale.setScalar(a.toS);
+  holoAnims.delete(o); o.element.classList.remove('holo-in');
+}
+function updHolo(now){
+  if (!holoAnims.size) return;
+  for (const [o, a] of [...holoAnims]){
+    const t = Math.min(1, (now - a.t0) / a.dur);
+    const e = 1 - Math.pow(1 - t, 3);
+    o.position.lerpVectors(a.fromPos, a.toPos, e);
+    o.quaternion.slerpQuaternions(a.fromQ, a.toQ, e);
+    o.scale.setScalar(a.fromS + (a.toS - a.fromS) * e);
+    if (t >= 1){
+      o.position.copy(a.toPos); o.quaternion.copy(a.toQ); o.scale.setScalar(a.toS);
+      holoAnims.delete(o);
+      setTimeout(() => o.element.classList.remove('holo-in'), 90);
+    }
+  }
+}
+function front(o, yOff = 0, yaw = 0){
+  o.element.hidden = false; toggleMenu(false);
+  holoCancel(o);
+  lastFeature = o;
+  const d = fwd().applyAxisAngle(UP, yaw); d.y += yOff; place(o, d.normalize(), o.userData.dist);
+  if (holoReduced) return;
+  const dirS = lastSwipeDir < 0 ? -1 : 1;
+  const toPos = o.position.clone(), toQ = o.quaternion.clone(), toS = o.scale.x || 1;
+  let right = new THREE.Vector3().crossVectors(fwd(), UP);
+  if (right.lengthSq() < 1e-6) right = new THREE.Vector3(1, 0, 0); else right.normalize();
+  const fromPos = toPos.clone().multiplyScalar(1.22).addScaledVector(right, dirS * 430);
+  fromPos.y += 36;
+  const fromQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(.10 * dirS, -.85 * dirS, .05 * dirS, 'YXZ')).multiply(toQ);
+  o.position.copy(fromPos); o.quaternion.copy(fromQ); o.scale.setScalar(Math.max(.6, toS * .94));
+  holoAnims.set(o, {fromPos, toPos, fromQ, toQ, fromS: Math.max(.6, toS * .94), toS, t0: performance.now(), dur: 650});
+  o.element.classList.remove('holo-in'); void o.element.offsetWidth; o.element.classList.add('holo-in');
+}
+function featureList(){
+  return [[vid, 'YouTube'], [web, 'Browser'], [stocks, 'Markets'], [sp, 'Spotify'], [ps, 'PS5 cast'], [wx, 'Weather'], [dua, 'Prayer and Quran'], [news, 'News headlines'], [kb, 'Keyboard'], [info, 'Hand controls'], [clock, 'Clock']];
+}
+function prepFeature(o){
+  try {
+    if (o === web && !webHist.length){ const u = 'https://en.m.wikipedia.org/wiki/Main_Page'; webHist.push(u); q(web, '.wf').src = u; q(web, '.wOpen').href = u; }
+    else if (o === stocks && !q(stocks, '.stf').src) stockOverview();
+    else if (o === sp) spInit();
+    else if (o === dua) loadDua();
+    else if (o === news) loadNews();
+    else if (o === wx) loadWeather();
+  } catch {}
+}
+function cycleFeature(dir){
+  dir = dir < 0 ? -1 : 1; lastSwipeDir = dir;
+  const now = performance.now();
+  if (now < featureSwipeCool) return;
+  featureSwipeCool = now + 450;
+  if (flatO){ toast('Close Touch mode first, then swipe'); return; }
+  if (mode !== 'ui'){ toast('Swipe works in normal view'); return; }
+  const list = featureList();
+  let idx = list.findIndex(([o]) => o === lastFeature);
+  if (idx < 0) idx = dir > 0 ? -1 : 0;
+  const [o, name] = list[(idx + dir + list.length) % list.length];
+  prepFeature(o); front(o); toast(name);
+}
 const webHist = [];
 function openWeb(u, push = true){
   if (!/^https?:\/\//i.test(u)) u = /\.[a-z]{2,}(\/|$)/i.test(u) && !/\s/.test(u) ? 'https://' + u : 'https://en.m.wikipedia.org/w/index.php?search=' + encodeURIComponent(u);
@@ -405,7 +481,7 @@ function layout(){
   place(clock, f.clone().applyAxisAngle(UP, 0.6).add(new THREE.Vector3(0, .22, 0)), clock.userData.dist);
   place(wx, f.clone().applyAxisAngle(UP, 0.6).add(new THREE.Vector3(0, -.2, 0)), wx.userData.dist);
 }
-function resizeP(o, k){ o.userData.dist = THREE.MathUtils.clamp(o.userData.dist * k, 420, 3000); place(o, o.position.clone(), o.userData.dist); }
+function resizeP(o, k){ holoCancel(o); o.userData.dist = THREE.MathUtils.clamp(o.userData.dist * k, 420, 3000); place(o, o.position.clone(), o.userData.dist); }
 
 /* ---------- weather (Open-Meteo, no key) ---------- */
 const WMO = c => c === 0 ? ['☀️', 'Clear'] : c <= 2 ? ['⛅', 'Partly cloudy'] : c === 3 ? ['☁️', 'Cloudy'] : c <= 48 ? ['🌫️', 'Fog'] :
@@ -859,6 +935,7 @@ const acts = {
   kStock: () => { let t = kText.trim().toUpperCase().replace(/\s+/g, ''); if (!t) return toast('Type a stock symbol, like AAPL or BTCUSD'); stockChart(t, t); front(stocks); },
   swapLR: () => { swapLR = !swapLR; toast('Swapped. Your hands are now labelled the other way'); },
   camBack: () => switchCamera('environment'), camFront: () => switchCamera('user'), camSwitch: () => switchCamera(),
+  prevFeature: () => cycleFeature(-1), nextFeature: () => cycleFeature(1),
   ytGo: () => ytSearch(q(vid, '.ytSearch').value),
   wxRefresh: () => { loadWeather(); toast('Weather refreshing…'); },
   duaHere: () => { front(dua); loadDua(); }, duaRefresh: () => loadDua(), duaClose: () => { dua.element.hidden = true; },
@@ -908,7 +985,7 @@ function panelAt(x, y){
 }
 let drag = null;  // {kind:'panel'|'obj', o, ...}
 function startDrag(kind, o, x, y){
-  if (kind === 'panel'){ const c = scrOf(o.position); drag = {kind, o, ox: c[0] - x, oy: c[1] - y, span0: 0}; o.element.classList.add('held'); }
+  if (kind === 'panel'){ holoCancel(o); const c = scrOf(o.position); drag = {kind, o, ox: c[0] - x, oy: c[1] - y, span0: 0}; o.element.classList.add('held'); }
   else { drag = {kind, o, x0: x, y0: y, ry: o.rotation.y, rx: o.rotation.x, span0: 0}; o.userData.spin = false; }
 }
 function endDrag(){
@@ -938,6 +1015,25 @@ document.addEventListener('pointerdown', e => {
 });
 document.addEventListener('pointermove', e => { if (drag && touchDrag) dragTo(e.clientX, e.clientY); });
 document.addEventListener('pointerup', () => { if (touchDrag){ endDrag(); touchDrag = false; } });
+let swipeStart = null, swipeDone = false;
+document.addEventListener('pointerdown', e => {
+  swipeDone = false; swipeStart = null;
+  if (flatO || mode !== 'ui') return;
+  if (!e.target.closest || e.target.closest('[data-act],input,iframe,#menu,.tbar,#camBar,#swipeBar,#shot,#menuBtn,.hudb')) return;
+  const p = e.target.closest('.panel');
+  swipeStart = {x: e.clientX, y: e.clientY, t: performance.now(), o: p ? p._obj : null, pos: p ? p._obj.position.clone() : null, quat: p ? p._obj.quaternion.clone() : null};
+});
+document.addEventListener('pointermove', e => {
+  if (!swipeStart || swipeDone) return;
+  const dx = e.clientX - swipeStart.x, dy = e.clientY - swipeStart.y;
+  if (Math.abs(dx) > 84 && Math.abs(dx) > Math.abs(dy) * 1.35 && performance.now() - swipeStart.t < 900){
+    swipeDone = true;
+    if (swipeStart.o && drag && drag.o === swipeStart.o){ endDrag(); touchDrag = false; swipeStart.o.position.copy(swipeStart.pos); swipeStart.o.quaternion.copy(swipeStart.quat); }
+    cycleFeature(dx < 0 ? 1 : -1);
+  }
+});
+document.addEventListener('pointerup', () => { swipeStart = null; });
+document.addEventListener('pointercancel', () => { swipeStart = null; });
 
 /* ---------- hand tracking ---------- */
 let hl = null, res = null, lastT = -1, frames = 0, fps = 0, fpsT = performance.now();
@@ -969,6 +1065,7 @@ const cur = {x: 0, y: 0, on: false};
 let pinching = false, hoverEl = null, pend = null;
 let palmT = 0, palmPos = null, palmLock = false, fistT = 0;
 let dwellEl = null, dwellT = 0, dwellDone = null;
+let pointTrail = null, pointSwipeCool = 0;
 const dwellNeed = () => hoverEl && hoverEl.classList.contains('key') ? .38 : hoverEl && hoverEl.classList.contains('app') ? .4 : .55;
 function pick(x, y){
   const el = document.elementFromPoint(x, y), b = el ? el.closest('[data-act]') : null;
@@ -978,6 +1075,7 @@ function pick(x, y){
 function setHover(el){ if (el === hoverEl) return; hoverEl && hoverEl.classList.remove('hover'); hoverEl = el; el && el.classList.add('hover'); }
 let lastPinch = {o: null, t: 0}, playTimer = 0;
 function focusToggle(o){
+  holoCancel(o);
   if (o.userData.prev){
     const p = o.userData.prev; o.userData.dist = p.d; o.position.copy(p.pos); o.lookAt(0, 0, 0); o.userData.prev = null; toast('Sent back');
   } else {
@@ -1033,7 +1131,7 @@ function handle(dt){
   hands.sort((a, b) => (b.side === handCfg.pointer) - (a.side === handCfg.pointer));
   sides = hands.map(h => h.side).sort().join('+');
   if (!hands.length){
-    if (pinching) pinchEnd(); cur.on = false; palmT = 0; palmLock = false; dwellT = 0; setHover(null); sides = '';
+    if (pinching) pinchEnd(); cur.on = false; palmT = 0; palmLock = false; dwellT = 0; setHover(null); pointTrail = null; sides = '';
     if (ringOn){ ringKeep -= dt; if (ringKeep <= 0) hideRing(); }
     for (const o of panels) o.element.classList.remove('aim');
     return [];
@@ -1047,6 +1145,17 @@ function handle(dt){
   const tx = pointing ? P[8][0] : (P[4][0] + P[8][0]) / 2, ty = pointing ? P[8][1] : (P[4][1] + P[8][1]) / 2;
   if (!cur.on){ cur.x = tx; cur.y = ty; cur.on = true; }
   const k = pinching ? .4 : .55; cur.x += (tx - cur.x) * k; cur.y += (ty - cur.y) * k;
+  // pointing-hand flick: swipe features in hologram
+  if (pointing && !pinching && mode === 'ui' && !flatO){
+    const nowH = performance.now();
+    if (!pointTrail) pointTrail = {x: cur.x, y: cur.y, t: nowH};
+    const dxS = cur.x - pointTrail.x, dyS = cur.y - pointTrail.y, dtS = nowH - pointTrail.t;
+    if (Math.abs(dxS) > 230 && Math.abs(dxS) > Math.abs(dyS) * 1.6 && dtS < 520 && nowH > pointSwipeCool){
+      pointSwipeCool = nowH + 1100; pointTrail = null;
+      setHover(null); dwellT = 0; dwellEl = null; dwellDone = null;
+      cycleFeature(dxS < 0 ? 1 : -1);
+    } else if (dtS > 520) pointTrail = {x: cur.x, y: cur.y, t: nowH};
+  } else pointTrail = null;
 
   // pinch (looser than v1 so it catches easier)
   if (!pinching && pd < .33) pinchStart(size);
@@ -1123,7 +1232,7 @@ const abs = a => new THREE.Vector3().fromArray(a).applyAxisAngle(UP, homeYaw);
 function saveLayout(){
   try {
     const L = {world, yt: ytId, web: webHist[webHist.length - 1] || '', st: q(stocks, '.stf').getAttribute('src') || '', panels: {}, objs: [], strokes: []};
-    for (const [k, o] of Object.entries(NAMED)) L.panels[k] = {p: rel(o.position), d: Math.round(o.userData.dist), h: !!o.element.hidden};
+    for (const [k, o] of Object.entries(NAMED)){ const _a = holoAnims.get(o); L.panels[k] = {p: rel(_a ? _a.toPos : o.position), d: Math.round(o.userData.dist), h: !!o.element.hidden}; }
     L.objs = objects.map(o => ({k: o.userData.kind, p: rel(o.position), s: +o.scale.x.toFixed(2), r: [+o.rotation.x.toFixed(2), +o.rotation.y.toFixed(2)]}));
     const keyOf = o => Object.keys(NAMED).find(k => NAMED[k] === o);
     L.strokes = !keepDraw ? [] : strokes.slice(-80).map(s => s.panel ? {c: s.c, on: keyOf(s.panel), pts: s.pts.map(v => v.toArray().map(n => Math.round(n)))} : {c: s.c, pts: s.pts.map(rel)});
@@ -1132,11 +1241,12 @@ function saveLayout(){
 }
 function restoreLayout(){
   homeYaw = yawOf(flatFwd());
+  holoAnims.forEach((a, o2) => o2.element.classList.remove('holo-in')); holoAnims.clear();
   let L = null; try { L = JSON.parse(localStorage.getItem(LKEY) || 'null'); } catch {}
   if (!L){ layout(); toast('Pinch Play to start, then tap 🔊 (bottom left) for sound'); return false; }
   for (const [k, v] of Object.entries(L.panels || {})){
     const o = NAMED[k]; if (!o || !v.p) continue;
-    o.userData.dist = v.d || o.userData.dist; o.position.copy(abs(v.p)); o.lookAt(0, 0, 0); o.element.hidden = !!v.h;
+    o.userData.dist = v.d || o.userData.dist; o.position.copy(abs(v.p)); o.lookAt(0, 0, 0); o.element.hidden = !!v.h; o.scale.setScalar(1);
   }
   $('#bWx').textContent = wx.element.hidden ? 'Show weather' : 'Hide weather';
   if (L.web){ webHist.push(L.web); q(web, '.wf').src = L.web; q(web, '.wOpen').href = L.web; }
@@ -1154,6 +1264,7 @@ function restoreLayout(){
 /* ---------- touch mode: lay one screen flat so finger taps reach the player inside it ---------- */
 let flatO = null, flatSaved = null;
 function flatOn(o){
+  holoCancel(o);
   if (flatO) flatOff();
   flatO = o; o.element.hidden = false; hideRing(); toggleMenu(false);
   const camEl = css.domElement.firstChild.firstChild, el = o.element;
@@ -1217,6 +1328,7 @@ function loop(now){
   updGame(dt, tips); animObjects(dt, now / 1000);
   if (world === 'space') drawEnv();
   drawFx(dt);
+  updHolo(now);
   gl.render(glScene, camera); if (!flatO) css.render(scene, camera);
   if (now - fpsT > 1000){
     fps = frames; frames = 0; fpsT = now;
