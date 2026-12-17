@@ -35,6 +35,11 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 -
 .ytfallback .btn{min-height:58px;font-size:18px;width:100%;justify-content:center;background:var(--acc);color:#001018;border:0}
 .ytOpen[hidden]{display:none!important}
 .yts button{min-height:60px;font-size:18px;padding:0 24px}
+.yts input:focus{border-color:var(--acc);outline:2px solid rgba(94,224,255,.55);outline-offset:1px}
+#zoomBar{position:absolute;top:max(58px,calc(env(safe-area-inset-top) + 48px));right:14px;display:flex;gap:8px;pointer-events:auto;z-index:4}
+#zoomBar button{min-height:54px;min-width:58px;padding:0 14px;font-size:20px}
+.ytKb{margin-top:10px;background:linear-gradient(160deg,rgba(94,224,255,.14),rgba(0,0,0,.35));border:1px solid rgba(94,224,255,.35);border-radius:18px;padding:10px 8px 4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 20px rgba(94,224,255,.14)}
+.ytKb[hidden]{display:none}
 .panel input{touch-action:manipulation}
 #camBar{position:absolute;top:max(58px,calc(env(safe-area-inset-top) + 48px));left:14px;display:flex;gap:8px;pointer-events:auto;z-index:4}
 #camBar button{min-height:54px;padding:0 16px;font-size:15px}
@@ -93,7 +98,7 @@ button.flash{transform:scale(.92);background:var(--acc);color:#001018}
 #flatBar{top:auto;bottom:max(92px,calc(env(safe-area-inset-bottom) + 84px))}
 #ring{position:absolute;left:0;top:0;width:0;height:0;pointer-events:auto;will-change:transform}
 .app{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;min-height:0;padding:0;border-radius:50%;font-size:26px;border:2px solid rgba(255,255,255,.45);color:#fff;background-image:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 55%);box-shadow:0 14px 30px rgba(0,0,0,.5),0 0 18px rgba(94,224,255,.28),inset 0 2px 3px rgba(255,255,255,.7),inset 0 -12px 18px rgba(0,0,0,.38);animation:pop .35s cubic-bezier(.2,1.4,.4,1) both}
-.app span{display:none;position:absolute;top:64px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;white-space:nowrap;text-shadow:0 1px 4px #000}
+.app span{display:block;background:rgba(0,0,0,.55);padding:2px 6px;border-radius:8px;font-size:11px;font-weight:700;position:absolute;top:64px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;white-space:nowrap;text-shadow:0 1px 4px #000}
 .rclose{width:52px;height:52px;margin:-26px 0 0 -26px;font-size:22px}
 .app.hover{transform:scale(1.18);border-color:#fff;z-index:2}.app.hover span{display:block;font-size:15px;background:rgba(0,0,0,.7);padding:3px 8px;border-radius:8px}
 @keyframes pop{from{transform:scale(0);opacity:0}}
@@ -137,6 +142,7 @@ button.sel{border-color:var(--acc);color:var(--acc)}
   <div id="chip"><i id="dot"></i><span id="chipT">Starting…</span></div>
   <div id="camBar"><button data-act="camBack" id="hCamBack" class="sel">⬅ Back cam</button><button data-act="camFront" id="hCamFront">Front cam ➡</button><button data-act="camSwitch">Switch</button></div>
   <div id="swipeBar"><button data-act="prevFeature" aria-label="Previous feature">‹ Prev</button><button data-act="nextFeature" aria-label="Next feature">Next ›</button></div>
+  <div id="zoomBar"><button data-act="zoomOut" id="zoomOutBtn" aria-label="Zoom out">−</button><button data-act="zoomReset" id="zoomResetBtn">Reset zoom</button><button data-act="zoomIn" id="zoomInBtn" aria-label="Zoom in">+</button></div>
   <div class="tbar" id="drawBar" hidden>
     <button class="sw sel" data-act="col" data-c="#5ee0ff" style="background:#5ee0ff"></button>
     <button class="sw" data-act="col" data-c="#ff4f9a" style="background:#ff4f9a"></button>
@@ -187,6 +193,8 @@ button.sel{border-color:var(--acc);color:var(--acc)}
       <li>Hold the phone in one hand, keep your other hand in front of the back camera</li>
       <li>Touch buttons: switch with Back / Front cam. Type a song name in the YouTube panel and tap Search</li>
       <li>Swipe left or right, or tap Prev / Next, to flip features in full 3D hologram</li>
+      <li>Open palm for the floating tabs, point and hold or pinch to open one. Two hands apart/together, or the − / + buttons, zoom the panel</li>
+      <li>In YouTube, tap ⌨ Keys for the on-screen keyboard, or tap the search box and type a song name</li>
       <li>Good light makes hand tracking much better</li>
     </ul>
     <button id="go">Start</button>
@@ -249,12 +257,13 @@ const panels = [];
 function makePanel(html, w, cls, dist){
   const el = document.createElement('div');
   el.className = 'panel ' + (cls || ''); el.style.width = w + 'px'; el.innerHTML = html;
-  const o = new CSS3DObject(el); o.userData.dist = dist || 1600; el._obj = o; scene.add(o); panels.push(o); return o;
+  const o = new CSS3DObject(el); o.userData.dist = dist || 1600; o.userData.defDist = dist || 1600; el._obj = o; scene.add(o); panels.push(o); return o;
 }
 const q = (o, s) => o.element.querySelector(s);
 const vid = makePanel(`
   <div class="scr"><iframe class="yt" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
-  <div class="yts"><input class="ytSearch" placeholder="Search a song or video…" enterkeyhint="search" autocomplete="off"><button data-act="ytGo">Search</button></div>
+  <div class="yts"><input class="ytSearch" placeholder="Search a song or video…" enterkeyhint="search" autocomplete="off"><button data-act="ytGo">Search</button><button data-act="ytKbToggle" class="ytKbBtn">⌨ Keys</button></div>
+  <div class="ytKb" hidden></div>
   <div class="ytfallback"><a class="btn ytOpen" target="_blank" rel="noopener">Open on YouTube ↗</a></div>
   <div class="sub" style="margin-top:8px;text-align:center">If the player is blank, tap the button above. For finger taps inside the player, turn on 👆 Touch mode</div>
   <div class="grab"></div>
@@ -267,9 +276,10 @@ const info = makePanel(`
   <p><b>Point</b> your index finger at a button and hold still to click</p>
   <p><b>Pinch</b> thumb + index also clicks</p>
   <p><b>Pinch + hold</b> on a screen to move it, on a 3D object to spin it</p>
-  <p><b>Both hands pinching</b>, pull apart to resize</p>
+  <p><b>Both hands pinching</b>, pull apart / push together to zoom this panel in and out. Release keeps the size. Zoom stays per tab; − / + / Reset buttons do the same by touch</p>
   <p><b>Swipe left / right</b> with your finger (or flick a pointing finger) to flip features in 3D hologram</p>
-  <p><b>Open palm, hold still</b> for the menu</p>`, 400, 'info');
+  <p><b>Open palm, hold still</b> for the floating 3D tabs — point at a tab and hold still, or pinch, to open it in hologram</p>
+  <p><b>YouTube keyboard:</b> tap <b>⌨ Keys</b> in the YouTube panel, then point/tap the keys. <b>Fist</b> closes the tabs/menu</p>`, 400, 'info');
 const web = makePanel(`
   <div class="wbar"><button data-act="wBack">Back</button><button data-act="wReload">Reload</button>
     <a class="btn wOpen" target="_blank" rel="noopener">Open in Safari</a><button data-act="flat" data-p="web">👆 Touch</button><button data-act="wClose">Close</button></div>
@@ -283,6 +293,7 @@ const kb = makePanel(`<div class="kout"><span class="ktext"></span><i class="kca
   <div class="krow"><button class="key" data-act="key" data-k=".">.</button><button class="key" data-act="key" data-k="/">/</button><button class="key wide" data-act="key" data-k=" ">space</button><button class="key" data-act="key" data-k="-">-</button><button class="key" data-act="bksp">⌫</button></div>
   <div class="krow"><button data-act="kClear">Clear</button><button data-act="kGo" class="kgo">Search / Go</button><button data-act="kYT">Play YT link</button><button data-act="kStock">Stock chart</button><button data-act="kClose">Close</button></div>`, 760, 'kbp', 1350);
 kb.element.hidden = true;
+q(vid, '.ytKb').innerHTML = KROWS.map(r => `<div class="krow">${[...r].map(c => `<button class="key ytKey" data-act="ytKey" data-k="${c}">${c}</button>`).join('')}</div>`).join('') + `<div class="krow"><button class="key wide" data-act="ytKey" data-k=" ">space</button><button class="key" data-act="ytBksp">⌫</button><button data-act="ytClear">Clear</button><button data-act="ytKbGo" class="kgo">Search</button></div><p class="sub" style="text-align:center;margin:4px 0">Point + hold or pinch a key, or just tap it</p>`;
 const PLAYLISTS = [['Top Hits', '37i9dQZF1DXcBWIGoYBM5M'], ['Top 50 India', '37i9dQZEVXbLZ52XmnySJg'], ['Top 50 Global', '37i9dQZEVXbMDoHDwVN2tF'], ['Lofi beats', '37i9dQZF1DWWQRwui0ExPn']];
 const sp = makePanel(`
   <div class="wbar"><b style="font-size:22px;align-self:center;margin-right:auto;padding-left:6px">♫ Spotify</b><button data-act="flat" data-p="sp">👆 Touch</button><button data-act="spClose">Close</button></div>
@@ -481,7 +492,9 @@ function layout(){
   place(clock, f.clone().applyAxisAngle(UP, 0.6).add(new THREE.Vector3(0, .22, 0)), clock.userData.dist);
   place(wx, f.clone().applyAxisAngle(UP, 0.6).add(new THREE.Vector3(0, -.2, 0)), wx.userData.dist);
 }
-function resizeP(o, k){ holoCancel(o); o.userData.dist = THREE.MathUtils.clamp(o.userData.dist * k, 420, 3000); place(o, o.position.clone(), o.userData.dist); }
+function resizeP(o, k){ if(!o) return; holoCancel(o); const d0 = o.userData.defDist || 1600; o.userData.dist = THREE.MathUtils.clamp(o.userData.dist * k, d0 * .6, d0 * 1.62); place(o, o.position.clone(), o.userData.dist); }
+function panelZoom(o, k){ resizeP(o, k); }
+function panelZoomReset(o){ if(!o) return; holoCancel(o); o.userData.dist = o.userData.defDist || 1600; place(o, o.position.clone(), o.userData.dist); }
 
 /* ---------- weather (Open-Meteo, no key) ---------- */
 const WMO = c => c === 0 ? ['☀️', 'Clear'] : c <= 2 ? ['⛅', 'Partly cloudy'] : c === 3 ? ['☁️', 'Cloudy'] : c <= 48 ? ['🌫️', 'Fog'] :
@@ -823,13 +836,13 @@ const APPS = [
   ['YouTube', '▶', '#ff2d2d', 'ytHere'], ['Browser', '🌐', '#3d7cff', 'webHere'], ['Spotify', '♫', '#1db954', 'spotify'],
   ['Maps', '📍', '#34a853', 'maps'], ['Keyboard', '⌨', '#6c7385', 'kb'], ['Draw', '✎', '#ff4f9a', 'draw'],
   ['Pop game', '🎈', '#ffb020', 'game'], ['3D', '🧊', '#14b8d6', 'obj'], ['Space', '✦', '#6b4cff', 'worldT'],
-  ['Weather', '☀', '#f5a623', 'wxHere'], ['Instagram', '◎', '#d62976', 'ext', 'https://instagram.com'],
+  ['Weather', '☀', '#f5a623', 'wxHere'], ['Prayer', '🕌', '#2e9e6b', 'duaHere'], ['News', '📰', '#2563eb', 'newsHere'], ['Instagram', '◎', '#d62976', 'ext', 'https://instagram.com'],
   ['X', '𝕏', '#222', 'ext', 'https://x.com'], ['Stocks', '📈', '#0f9d58', 'stHere'], ['Netflix', 'N', '#e50914', 'ext', 'https://www.netflix.com'], ['Snapshot', '📸', '#ff7a1a', 'snap'], ['PS5', '🎮', '#2f5bd3', 'psHere'], ['Settings', '⚙', '#555b6e', 'menu']
 ];
 const ringEl = $('#ring');
 ringEl.innerHTML = APPS.map(([n, ic, c, a, u], i) => {
   const ang = -Math.PI / 2 + i * Math.PI * 2 / APPS.length, R = 152;
-  return `<button class="app" data-act="${a}" ${u ? `data-u="${u}"` : ''} style="left:${(Math.cos(ang) * R).toFixed(1)}px;top:${(Math.sin(ang) * R).toFixed(1)}px;background:${c};animation-delay:${i * 18}ms">${ic}<span>${n}</span></button>`;
+  return `<button class="app gestureTab holoTab" data-act="${a}" ${u ? `data-u="${u}"` : ''} style="left:${(Math.cos(ang) * R).toFixed(1)}px;top:${(Math.sin(ang) * R).toFixed(1)}px;background:${c};animation-delay:${i * 18}ms">${ic}<span>${n}</span></button>`;
 }).join('') + `<button class="app rclose" data-act="ringClose" style="left:0;top:0;background:rgba(0,0,0,.55)">✕<span>Close</span></button>`;
 let ringOn = false, ringKeep = 0, ringX = 0, ringY = 0;
 function showRing(x, y){ ringOn = true; ringKeep = 3.5; ringEl.hidden = false; ringX = x; ringY = y; ringAt(x, y, 1); ringEl.innerHTML = ringEl.innerHTML; }
@@ -894,7 +907,7 @@ const acts = {
   back: () => ytCmd('seekTo', [Math.max(0, ytTime - 10), true]),
   fwd: () => ytCmd('seekTo', [ytTime + 10, true]),
   mute: () => { ytCmd(muted ? 'unMute' : 'mute'); muted = !muted; syncBtns(); if (!muted) toast('Silent? Tap the Unmute button on the video itself once with your finger'); },
-  closer: () => resizeP(vid, 0.82), farther: () => resizeP(vid, 1.22),
+  closer: () => panelZoom(vid, 0.82), farther: () => panelZoom(vid, 1.22),
   room: () => setWorld('room'), space: () => setWorld('space'),
   wGo: e => { openWeb(e.dataset.u); },
   wOpenUrl: () => { const v = $('#wurl').value.trim(); if (!v) return toast('Type a website or a search'); openWeb(v); toggleMenu(false); },
@@ -937,6 +950,14 @@ const acts = {
   camBack: () => switchCamera('environment'), camFront: () => switchCamera('user'), camSwitch: () => switchCamera(),
   prevFeature: () => cycleFeature(-1), nextFeature: () => cycleFeature(1),
   ytGo: () => ytSearch(q(vid, '.ytSearch').value),
+  zoomIn: () => panelZoom(lastFeature || vid, 0.82),
+  zoomOut: () => panelZoom(lastFeature || vid, 1.22),
+  zoomReset: () => { panelZoomReset(lastFeature || vid); toast('Zoom reset'); },
+  ytKbToggle: e => { const k2 = q(vid, '.ytKb'); k2.hidden = !k2.hidden; e.textContent = k2.hidden ? '⌨ Keys' : '⌨ Hide keys'; if (!k2.hidden) q(vid, '.ytSearch').focus({preventScroll: true}); },
+  ytKey: e => { const inp = q(vid, '.ytSearch'); inp.value = (inp.value || '') + e.dataset.k; inp.focus({preventScroll: true}); },
+  ytBksp: () => { const inp = q(vid, '.ytSearch'); inp.value = (inp.value || '').slice(0, -1); },
+  ytClear: () => { const inp = q(vid, '.ytSearch'); inp.value = ''; inp.focus({preventScroll: true}); toast('Search cleared'); },
+  ytKbGo: () => { const k2 = q(vid, '.ytKb'); k2.hidden = true; const b = q(vid, '.ytKbBtn'); if (b) b.textContent = '⌨ Keys'; ytSearch(q(vid, '.ytSearch').value); },
   wxRefresh: () => { loadWeather(); toast('Weather refreshing…'); },
   duaHere: () => { front(dua); loadDua(); }, duaRefresh: () => loadDua(), duaClose: () => { dua.element.hidden = true; },
   newsHere: () => { front(news); loadNews(); }, newsRefresh: () => loadNews(), newsClose: () => { news.element.hidden = true; },
@@ -949,7 +970,7 @@ const acts = {
   obj: () => { addObject(); toggleMenu(false); },
   clearObj: () => { objects.forEach(o => glScene.remove(o)); objects.length = 0; },
   col: e => { penColor = e.dataset.c; document.querySelectorAll('.sw').forEach(b => b.classList.toggle('sel', b === e)); },
-  pBig: e => resizeP(e.closest('.panel')._obj, 0.85), pSmall: e => resizeP(e.closest('.panel')._obj, 1.18),
+  pBig: e => panelZoom(e.closest('.panel')._obj, 0.85), pSmall: e => panelZoom(e.closest('.panel')._obj, 1.18), pReset: e => { panelZoomReset(e.closest('.panel')._obj); toast('Zoom reset'); },
   keepDraw: e => { keepDraw = !keepDraw; try { localStorage.setItem('skv-keepdraw', keepDraw ? '1' : ''); } catch {} e.textContent = 'Keep drawings: ' + (keepDraw ? 'On' : 'Off'); },
   penMode: e => { penLine = !penLine; e.textContent = penLine ? '／ Line' : '✎ Free'; toast(penLine ? 'Line: pinch at start, move, let go at end' : 'Free drawing'); },
   undo: () => strokes.pop(), clearDraw: () => { strokes.length = 0; toast('Drawings cleared'); },
@@ -1000,7 +1021,7 @@ function dragTo(x, y){
 function twoHandScale(span){
   if (!drag.span0){ drag.span0 = span; drag.d0 = drag.kind === 'panel' ? drag.o.userData.dist : drag.o.scale.x; }
   const k = span / drag.span0;
-  if (drag.kind === 'panel') drag.o.userData.dist = THREE.MathUtils.clamp(drag.d0 / k, 420, 3000);
+  if (drag.kind === 'panel'){ const d0 = drag.o.userData.defDist || 1600; drag.o.userData.dist = THREE.MathUtils.clamp(drag.d0 / k, d0 * .6, d0 * 1.62); }
   else drag.o.scale.setScalar(THREE.MathUtils.clamp(drag.d0 * k, .3, 4));
 }
 /* finger fallback on screens and objects */
@@ -1019,7 +1040,7 @@ let swipeStart = null, swipeDone = false;
 document.addEventListener('pointerdown', e => {
   swipeDone = false; swipeStart = null;
   if (flatO || mode !== 'ui') return;
-  if (!e.target.closest || e.target.closest('[data-act],input,iframe,#menu,.tbar,#camBar,#swipeBar,#shot,#menuBtn,.hudb')) return;
+  if (!e.target.closest || e.target.closest('[data-act],input,iframe,#menu,.tbar,#camBar,#swipeBar,#zoomBar,#shot,#menuBtn,.hudb')) return;
   const p = e.target.closest('.panel');
   swipeStart = {x: e.clientX, y: e.clientY, t: performance.now(), o: p ? p._obj : null, pos: p ? p._obj.position.clone() : null, quat: p ? p._obj.quaternion.clone() : null};
 });
@@ -1066,7 +1087,7 @@ let pinching = false, hoverEl = null, pend = null;
 let palmT = 0, palmPos = null, palmLock = false, fistT = 0;
 let dwellEl = null, dwellT = 0, dwellDone = null;
 let pointTrail = null, pointSwipeCool = 0;
-const dwellNeed = () => hoverEl && hoverEl.classList.contains('key') ? .38 : hoverEl && hoverEl.classList.contains('app') ? .4 : .55;
+const dwellNeed = () => hoverEl && hoverEl.classList.contains('key') ? .5 : hoverEl && hoverEl.classList.contains('app') ? .65 : .55;
 function pick(x, y){
   const el = document.elementFromPoint(x, y), b = el ? el.closest('[data-act]') : null;
   if (b && mode !== 'ui' && !b.closest('#hud')) return null;   // drawing/game: screens ignore your hand
@@ -1157,8 +1178,12 @@ function handle(dt){
     } else if (dtS > 520) pointTrail = {x: cur.x, y: cur.y, t: nowH};
   } else pointTrail = null;
 
-  // pinch (looser than v1 so it catches easier)
-  if (!pinching && pd < .33) pinchStart(size);
+  // pinch (looser than v1 so it catches easier). Two-hand zoom guard: if the other hand is already pinching, only start a panel drag -- never a click or a draw stroke.
+  const otherPinch = hands[1] && dist(hands[1][4], hands[1][8]) / (dist(hands[1][0], hands[1][9]) || 1) < .36;
+  if (!pinching && pd < .33){
+    if (otherPinch && mode === 'ui' && !flatO){ const pp = panelAt(cur.x, cur.y); pinching = true; if (pp) startDrag('panel', pp, cur.x, cur.y); }
+    else pinchStart(size);
+  }
   else if (pinching && pd > .5) pinchEnd();
   if (pend && !drag && (dist([cur.x, cur.y], [pend.x, pend.y]) > 18 || performance.now() - pend.t > 250)) startDrag('panel', pend.o, pend.x, pend.y);
   if (pinching && stroke){
@@ -1224,7 +1249,7 @@ function handle(dt){
 const LKEY = 'skv-layout-v1';
 let keepDraw = false; try { keepDraw = localStorage.getItem('skv-keepdraw') === '1'; } catch {}
 const NAMED = {vid, info, clock, wx, web, kb, stocks, sp, ps, dua, news};
-for (const o of panels) if (o !== vid) o.element.insertAdjacentHTML('beforeend', '<div class="pctl"><button data-act="pSmall" aria-label="Smaller">−</button><button data-act="pBig" aria-label="Bigger">+</button></div>');
+for (const o of panels) if (o !== vid) o.element.insertAdjacentHTML('beforeend', '<div class="pctl"><button data-act="pSmall" aria-label="Zoom out">−</button><button data-act="pReset" aria-label="Reset zoom">⟲</button><button data-act="pBig" aria-label="Zoom in">+</button></div>');
 let homeYaw = 0;
 const yawOf = v => Math.atan2(-v.x, -v.z);
 const rel = v => v.clone().applyAxisAngle(UP, -homeYaw).toArray().map(n => Math.round(n));
